@@ -36,7 +36,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const feedbackTypeEl = document.getElementById("feedback-type");
   const feedbackStateEl = document.getElementById("feedback-state");
   const feedbackNameEl = document.getElementById("feedback-name");
+  const feedbackEmailEl = document.getElementById("feedback-email");
   const feedbackMessageEl = document.getElementById("feedback-message");
+  const feedbackSubmitBtn = document.getElementById("feedback-submit-btn");
+  const mailtoFeedbackBtn = document.getElementById("mailto-feedback-btn");
   const copyFeedbackBtn = document.getElementById("copy-feedback-btn");
   const feedbackStatusEl = document.getElementById("feedback-status");
 
@@ -492,10 +495,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-   * Formulário de Feedback & Perguntas
+   * Formulário de Feedback & Perguntas (Envio direto para e-mail)
    */
   function initFeedbackForm() {
     if (!feedbackFormEl || !feedbackStateEl) return;
+
+    const DEST_EMAIL = "lucas.sarchis@gmail.com";
 
     // Preenche a lista de estados no select
     const sortedStates = Object.values(STATES_DATABASE).sort((a, b) => a.nome.localeCompare(b.nome));
@@ -510,49 +515,126 @@ document.addEventListener("DOMContentLoaded", () => {
       const tipo = feedbackTypeEl?.value || "Feedback";
       const ufVal = feedbackStateEl?.value || "Geral";
       const ufLabel = ufVal === "Geral" ? "Brasil (Geral)" : `${STATES_DATABASE[ufVal]?.nome || ufVal} (${ufVal})`;
-      const nome = feedbackNameEl?.value.trim() || "Anônimo";
+      const nome = feedbackNameEl?.value.trim() || "Visitante / Anônimo";
+      const email = feedbackEmailEl?.value.trim() || "";
       const msg = feedbackMessageEl?.value.trim() || "";
 
-      const title = `[${tipo}] ${ufLabel}`;
-      const body = `**Tipo:** ${tipo}\n**Estado/Região:** ${ufLabel}\n**Remetente:** ${nome}\n\n**Mensagem / Pergunta:**\n${msg}`;
-      return { title, body, msg };
+      const subject = `[Mapa Saneamento UFJF] ${tipo} - ${ufLabel}`;
+      const bodyText = [
+        `Assunto: ${tipo}`,
+        `Estado/Região: ${ufLabel}`,
+        `Nome: ${nome}`,
+        email ? `E-mail para resposta: ${email}` : null,
+        "",
+        "Mensagem / Pergunta:",
+        msg
+      ].filter(Boolean).join("\n");
+
+      return { tipo, ufLabel, nome, email, msg, subject, bodyText };
     }
 
-    // Enviar via GitHub Issues (pré-preenchido)
-    feedbackFormEl.addEventListener("submit", (e) => {
+    function showStatus(text) {
+      if (!feedbackStatusEl) return;
+      feedbackStatusEl.textContent = text;
+      feedbackStatusEl.classList.add("visible");
+    }
+
+    function openMailto(subject, bodyText) {
+      const mailtoUrl = `mailto:${DEST_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
+      window.location.href = mailtoUrl;
+    }
+
+    // Envio direto por e-mail via FormSubmit.co (com fallback para mailto:)
+    feedbackFormEl.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const { title, body, msg } = buildFormattedPayload();
-      if (!msg) return;
+      const { tipo, ufLabel, nome, email, msg, subject, bodyText } = buildFormattedPayload();
+      if (!msg) {
+        feedbackMessageEl?.focus();
+        return;
+      }
 
-      const issueUrl = `https://github.com/lucassarchis/mapa-saneamento-ufjf/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-      window.open(issueUrl, "_blank", "noopener,noreferrer");
+      // Em arquivo local (file://), usa diretamente o app de e-mail
+      if (window.location.protocol === "file:") {
+        openMailto(subject, bodyText);
+        showStatus(`Abrindo seu aplicativo de e-mail para enviar para ${DEST_EMAIL}...`);
+        return;
+      }
 
-      if (feedbackStatusEl) {
-        feedbackStatusEl.textContent = "Abrimos uma nova aba no GitHub para registrar sua pergunta ou feedback!";
-        feedbackStatusEl.classList.add("visible");
+      const originalBtnHtml = feedbackSubmitBtn ? feedbackSubmitBtn.innerHTML : "";
+      if (feedbackSubmitBtn) {
+        feedbackSubmitBtn.disabled = true;
+        feedbackSubmitBtn.innerHTML = "<span>⏳ Enviando...</span>";
+      }
+
+      try {
+        const payload = {
+          _subject: subject,
+          _template: "table",
+          _captcha: "false",
+          Assunto: tipo,
+          Estado: ufLabel,
+          Nome: nome,
+          Mensagem: msg
+        };
+        if (email) {
+          payload.Email = email;
+          payload._replyto = email;
+        }
+
+        const res = await fetch(`https://formsubmit.co/ajax/${DEST_EMAIL}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && (data.success === "true" || data.success === true || !data.message)) {
+          showStatus(`✓ Mensagem enviada diretamente para ${DEST_EMAIL}! Obrigado pela participação.`);
+          if (feedbackMessageEl) feedbackMessageEl.value = "";
+        } else {
+          throw new Error(data.message || "Falha no envio automático");
+        }
+      } catch {
+        openMailto(subject, bodyText);
+        showStatus(`Não foi possível enviar automaticamente; abrimos seu aplicativo de e-mail para enviar para ${DEST_EMAIL}.`);
+      } finally {
+        if (feedbackSubmitBtn) {
+          feedbackSubmitBtn.disabled = false;
+          feedbackSubmitBtn.innerHTML = originalBtnHtml;
+        }
       }
     });
 
-    // Copiar mensagem formatada para área de transferência
-    if (copyFeedbackBtn) {
-      copyFeedbackBtn.addEventListener("click", async () => {
-        const { title, body, msg } = buildFormattedPayload();
+    // Botão opcional para abrir diretamente no app de e-mail padrão
+    if (mailtoFeedbackBtn) {
+      mailtoFeedbackBtn.addEventListener("click", () => {
+        const { msg, subject, bodyText } = buildFormattedPayload();
         if (!msg) {
           feedbackMessageEl?.focus();
           return;
         }
-        const fullText = `${title}\n\n${body}`;
+        openMailto(subject, bodyText);
+        showStatus(`Abrindo seu aplicativo de e-mail para enviar para ${DEST_EMAIL}.`);
+      });
+    }
+
+    // Copiar mensagem formatada para área de transferência
+    if (copyFeedbackBtn) {
+      copyFeedbackBtn.addEventListener("click", async () => {
+        const { msg, subject, bodyText } = buildFormattedPayload();
+        if (!msg) {
+          feedbackMessageEl?.focus();
+          return;
+        }
+        const fullText = `${subject}\n\n${bodyText}`;
         try {
           await navigator.clipboard.writeText(fullText);
-          if (feedbackStatusEl) {
-            feedbackStatusEl.textContent = "✓ Mensagem copiada! Você pode colá-la para enviar à equipe da pesquisa.";
-            feedbackStatusEl.classList.add("visible");
-          }
+          showStatus(`✓ Mensagem copiada! Você pode colá-la para enviar para ${DEST_EMAIL}.`);
         } catch {
-          if (feedbackStatusEl) {
-            feedbackStatusEl.textContent = "Selecione e copie o texto da mensagem acima para enviar.";
-            feedbackStatusEl.classList.add("visible");
-          }
+          showStatus("Selecione e copie o texto da mensagem acima para enviar.");
         }
       });
     }

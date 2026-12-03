@@ -668,9 +668,15 @@
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="feedback-name">Seu nome (opcional)</label>
-            <input type="text" id="feedback-name" class="form-control" placeholder="Ex: Estudante de Engenharia, Visitante...">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="feedback-name">Seu nome (opcional)</label>
+              <input type="text" id="feedback-name" class="form-control" placeholder="Ex: Estudante, Visitante...">
+            </div>
+            <div class="form-group">
+              <label for="feedback-email">Seu e-mail (para resposta, opcional)</label>
+              <input type="email" id="feedback-email" class="form-control" placeholder="seuemail@exemplo.com">
+            </div>
           </div>
 
           <div class="form-group">
@@ -681,11 +687,14 @@
           <div class="feedback-status" id="feedback-status" role="status"></div>
 
           <div class="feedback-actions">
-            <button type="submit" class="btn-primary">
-              <span>🚀 Enviar via GitHub</span>
+            <button type="submit" class="btn-primary" id="feedback-submit-btn">
+              <span>📩 Enviar para E-mail</span>
+            </button>
+            <button type="button" class="btn-secondary" id="mailto-feedback-btn" title="Abrir diretamente no seu aplicativo de e-mail">
+              <span>✉️ Abrir App de E-mail</span>
             </button>
             <button type="button" class="btn-secondary" id="copy-feedback-btn">
-              <span>📋 Copiar Mensagem</span>
+              <span>📋 Copiar</span>
             </button>
           </div>
         </form>
