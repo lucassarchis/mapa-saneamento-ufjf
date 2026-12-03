@@ -561,19 +561,23 @@ body {
   transition: filter 0.18s ease, opacity 0.18s ease;
 }
 
-.state-group path {
+.state-group path,
+.state-group polygon {
   fill: var(--map-state-fill);
   stroke: var(--map-state-border);
-  stroke-width: 1px;
+  stroke-width: 1.5px;
   stroke-linecap: round;
   stroke-linejoin: round;
+  /* stroke fica abaixo do fill: elimina borda dupla entre estados vizinhos */
+  paint-order: stroke fill;
   transition: fill 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
 }
 
 .state-group .circle {
   fill: var(--map-state-fill);
   stroke: var(--map-state-border);
-  stroke-width: 1px;
+  stroke-width: 1.5px;
+  paint-order: stroke fill;
   transition: fill 0.16s ease, stroke 0.16s ease;
 }
 
@@ -607,32 +611,30 @@ body {
 .state-group.region-highlighted path,
 .state-group.region-highlighted .circle {
   stroke: #0f2b48;
-  stroke-width: 2.2px;
+  stroke-width: 4px;
 }
 
-/* Destaque leve ao passar o mouse (via mapa ou lista lateral) */
+/* Destaque leve ao passar o mouse */
 .state-group:hover path,
-.state-group.hovered path {
-  filter: brightness(1.08);
+.state-group:hover .circle,
+.state-group.hovered path,
+.state-group.hovered .circle {
+  filter: brightness(1.12);
+  stroke: #3a8fbf;
+  stroke-width: 3px;
 }
 
+/* hover-overlay-layer: só para texto, não para paths */
 #hover-overlay-layer path {
-  fill: rgba(255, 255, 255, 0.28);
-  stroke: #0f2b48;
-  stroke-width: 2px;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 2px rgba(15, 43, 72, 0.3));
+  display: none;
 }
 
 #hover-overlay-layer text,
 #active-overlay-layer text {
-  fill: #0f2b48;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   text-anchor: middle;
-  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.8));
   user-select: none;
 }
 
@@ -641,15 +643,12 @@ body {
 .state-group.active .circle {
   fill: var(--map-state-active) !important;
   stroke: var(--map-state-active-border) !important;
-  stroke-width: 2px !important;
+  stroke-width: 4px !important;
+  paint-order: stroke fill;
 }
 
 #active-overlay-layer .active-border-outer {
-  fill: none;
-  stroke: var(--map-state-active-border);
-  stroke-width: 2.8px;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+  display: none;
 }
 
 .map-tooltip {

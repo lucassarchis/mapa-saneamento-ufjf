@@ -102,34 +102,17 @@ document.addEventListener("DOMContentLoaded", () => {
    * Renderiza um estado na camada de destaque (hover ou seleção) para garantir borda 100% visível
    */
   function renderStateHoverOverlay(uf) {
-    if (!hoverOverlayLayer) return;
-    clearStateHoverOverlay();
     if (!uf || uf === appState.selectedUF) return;
-
+    clearStateHoverOverlay();
     const group = document.getElementById(`state-${uf}`);
-    if (!group) return;
-
-    group.classList.add("hovered");
-    const pathEl = group.querySelector("path");
-    const textEl = group.querySelector("text");
-
-    if (pathEl) {
-      const pathClone = pathEl.cloneNode(false);
-      hoverOverlayLayer.appendChild(pathClone);
-    }
-    if (textEl) {
-      const textClone = textEl.cloneNode(true);
-      hoverOverlayLayer.appendChild(textClone);
-    }
+    if (group) group.classList.add("hovered");
   }
 
   function clearStateHoverOverlay() {
     document.querySelectorAll(".state-group.hovered").forEach(el => {
       el.classList.remove("hovered");
     });
-    if (hoverOverlayLayer) {
-      hoverOverlayLayer.innerHTML = "";
-    }
+    if (hoverOverlayLayer) hoverOverlayLayer.innerHTML = "";
   }
 
   function renderStateActiveOverlay(uf) {
@@ -140,14 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const group = document.getElementById(`state-${uf}`);
     if (!group) return;
 
-    const pathEl = group.querySelector("path");
     const textEl = group.querySelector("text");
-
-    if (pathEl) {
-      const outerBorder = pathEl.cloneNode(false);
-      outerBorder.setAttribute("class", "active-border-outer");
-      activeOverlayLayer.appendChild(outerBorder);
-    }
     if (textEl) {
       const textClone = textEl.cloneNode(true);
       textClone.style.fill = "#ffffff";
