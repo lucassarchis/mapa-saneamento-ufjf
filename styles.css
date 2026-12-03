@@ -11,21 +11,28 @@
   --bg-subtle: #f1f5f9;
   --bg-header: #ffffff;
 
-  /* Cor única para todos os estados (azul pastel) */
-  --region-norte: #bde0f7;
-  --region-norte-circle: #bde0f7;
-  --region-nordeste: #bde0f7;
-  --region-nordeste-circle: #bde0f7;
-  --region-centro-oeste: #bde0f7;
-  --region-centro-oeste-circle: #bde0f7;
-  --region-sudeste: #bde0f7;
-  --region-sudeste-circle: #bde0f7;
-  --region-sul: #bde0f7;
-  --region-sul-circle: #bde0f7;
+  /* Cores por região — tons de azul pastel, mesma família */
+  --region-norte:        #c8e8f8;
+  --region-nordeste:     #b3d9f4;
+  --region-centro-oeste: #9ecbef;
+  --region-sudeste:      #89bcea;
+  --region-sul:          #74ade5;
 
-  --map-state-fill: #bde0f7;
-  --map-state-border: #8bbfd9;
-  --map-state-hover: #7ec8f0;
+  /* Hover de cada região (tom levemente mais forte) */
+  --region-norte-hover:        #a8d4f2;
+  --region-nordeste-hover:     #93c5ed;
+  --region-centro-oeste-hover: #7eb6e8;
+  --region-sudeste-hover:      #69a7e3;
+  --region-sul-hover:          #5498de;
+
+  /* Destaque de região (ainda mais forte, mas ainda pastel) */
+  --region-norte-hl:        #7dbfe8;
+  --region-nordeste-hl:     #68b0e3;
+  --region-centro-oeste-hl: #53a1de;
+  --region-sudeste-hl:      #3e92d9;
+  --region-sul-hl:          #2983d4;
+
+  --map-state-border: #ffffff;
   --map-state-active: #1d78b8;
   --map-state-active-border: #0f2b48;
   --map-text-color: #0f2b48;
@@ -558,29 +565,37 @@ body {
 .state-group {
   cursor: pointer;
   outline: none;
-  transition: filter 0.18s ease, opacity 0.18s ease;
 }
 
+/* Fill base por região — sem stroke problemático entre estados */
 .state-group path,
 .state-group polygon {
-  fill: var(--map-state-fill);
   stroke: var(--map-state-border);
-  stroke-width: 1.5px;
+  stroke-width: 0.8px;
   stroke-linecap: round;
   stroke-linejoin: round;
-  /* stroke fica abaixo do fill: elimina borda dupla entre estados vizinhos */
-  paint-order: stroke fill;
-  transition: fill 0.16s ease, stroke 0.16s ease, stroke-width 0.16s ease;
+  transition: fill 0.18s ease;
 }
 
 .state-group .circle {
-  fill: var(--map-state-fill);
   stroke: var(--map-state-border);
-  stroke-width: 1.5px;
-  paint-order: stroke fill;
-  transition: fill 0.16s ease, stroke 0.16s ease;
+  stroke-width: 0.8px;
+  transition: fill 0.18s ease;
 }
 
+/* Cor de cada região */
+.state-group[data-region="Norte"]       path,
+.state-group[data-region="Norte"]       .circle { fill: var(--region-norte); }
+.state-group[data-region="Nordeste"]    path,
+.state-group[data-region="Nordeste"]    .circle { fill: var(--region-nordeste); }
+.state-group[data-region="Centro-Oeste"] path,
+.state-group[data-region="Centro-Oeste"] .circle { fill: var(--region-centro-oeste); }
+.state-group[data-region="Sudeste"]     path,
+.state-group[data-region="Sudeste"]     .circle { fill: var(--region-sudeste); }
+.state-group[data-region="Sul"]         path,
+.state-group[data-region="Sul"]         .circle { fill: var(--region-sul); }
+
+/* Labels */
 .state-group text {
   fill: #0f2b48;
   font-family: 'Inter', system-ui, sans-serif;
@@ -588,51 +603,82 @@ body {
   font-weight: 700;
   text-anchor: middle;
   pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.7));
   user-select: none;
 }
 
 .state-group text.label-sm,
-#hover-overlay-layer text.label-sm,
-#active-overlay-layer text.label-sm {
-  font-size: 7.6px;
-}
+#active-overlay-layer text.label-sm { font-size: 7.6px; }
 
 .state-group text.label-xs,
-#hover-overlay-layer text.label-xs,
-#active-overlay-layer text.label-xs {
-  font-size: 6.2px;
-}
+#active-overlay-layer text.label-xs { font-size: 6.2px; }
 
+/* Hover — ton um pouco mais forte da mesma cor da região */
+.state-group[data-region="Norte"]:hover path,
+.state-group[data-region="Norte"].hovered path,
+.state-group[data-region="Norte"]:hover .circle,
+.state-group[data-region="Norte"].hovered .circle         { fill: var(--region-norte-hover); }
+
+.state-group[data-region="Nordeste"]:hover path,
+.state-group[data-region="Nordeste"].hovered path,
+.state-group[data-region="Nordeste"]:hover .circle,
+.state-group[data-region="Nordeste"].hovered .circle      { fill: var(--region-nordeste-hover); }
+
+.state-group[data-region="Centro-Oeste"]:hover path,
+.state-group[data-region="Centro-Oeste"].hovered path,
+.state-group[data-region="Centro-Oeste"]:hover .circle,
+.state-group[data-region="Centro-Oeste"].hovered .circle  { fill: var(--region-centro-oeste-hover); }
+
+.state-group[data-region="Sudeste"]:hover path,
+.state-group[data-region="Sudeste"].hovered path,
+.state-group[data-region="Sudeste"]:hover .circle,
+.state-group[data-region="Sudeste"].hovered .circle       { fill: var(--region-sudeste-hover); }
+
+.state-group[data-region="Sul"]:hover path,
+.state-group[data-region="Sul"].hovered path,
+.state-group[data-region="Sul"]:hover .circle,
+.state-group[data-region="Sul"].hovered .circle           { fill: var(--region-sul-hover); }
+
+/* Destaque de região — tom ainda mais forte ao passar na legenda/sidebar */
 #brazil-svg.region-highlight-active .state-group:not(.region-highlighted):not(.active) {
-  opacity: 0.42;
+  opacity: 0.55;
 }
 
-.state-group.region-highlighted path,
-.state-group.region-highlighted .circle {
-  stroke: #0f2b48;
-  stroke-width: 4px;
+.state-group[data-region="Norte"].region-highlighted path,
+.state-group[data-region="Norte"].region-highlighted .circle       { fill: var(--region-norte-hl); }
+
+.state-group[data-region="Nordeste"].region-highlighted path,
+.state-group[data-region="Nordeste"].region-highlighted .circle    { fill: var(--region-nordeste-hl); }
+
+.state-group[data-region="Centro-Oeste"].region-highlighted path,
+.state-group[data-region="Centro-Oeste"].region-highlighted .circle { fill: var(--region-centro-oeste-hl); }
+
+.state-group[data-region="Sudeste"].region-highlighted path,
+.state-group[data-region="Sudeste"].region-highlighted .circle     { fill: var(--region-sudeste-hl); }
+
+.state-group[data-region="Sul"].region-highlighted path,
+.state-group[data-region="Sul"].region-highlighted .circle         { fill: var(--region-sul-hl); }
+
+/* Estado selecionado — azul mais forte, borda escura */
+.state-group.active path,
+.state-group.active .circle {
+  fill: var(--map-state-active) !important;
+  stroke: var(--map-state-active-border) !important;
+  stroke-width: 1.5px !important;
 }
 
-/* Destaque leve ao passar o mouse */
-.state-group:hover path,
-.state-group:hover .circle,
-.state-group.hovered path,
-.state-group.hovered .circle {
-  filter: brightness(1.12);
-  stroke: #3a8fbf;
-  stroke-width: 3px;
-}
-
-/* hover-overlay-layer: só para texto, não para paths */
-#hover-overlay-layer path {
-  display: none;
-}
-
-#hover-overlay-layer text,
 #active-overlay-layer text {
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: #ffffff;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+  user-select: none;
+}
+
+/* Overlay de hover — apenas texto, paths ficam escondidos */
+#hover-overlay-layer path,
+#hover-overlay-layer polygon { display: none; }
   font-weight: 700;
   text-anchor: middle;
   user-select: none;
@@ -640,12 +686,6 @@ body {
 
 /* Estado Selecionado: Preenchimento azul mais forte + borda preta sólida */
 .state-group.active path,
-.state-group.active .circle {
-  fill: var(--map-state-active) !important;
-  stroke: var(--map-state-active-border) !important;
-  stroke-width: 4px !important;
-  paint-order: stroke fill;
-}
 
 #active-overlay-layer .active-border-outer {
   display: none;
@@ -719,12 +759,12 @@ body {
   flex-shrink: 0;
 }
 
-.legend-swatch.norte,
-.legend-swatch.nordeste,
-.legend-swatch.centro-oeste,
-.legend-swatch.sudeste,
-.legend-swatch.sul { background: var(--map-state-fill); border: 1px solid var(--map-state-border); }
-.legend-swatch.active { background: var(--map-state-active); }
+.legend-swatch.norte        { background: var(--region-norte); }
+.legend-swatch.nordeste     { background: var(--region-nordeste); }
+.legend-swatch.centro-oeste { background: var(--region-centro-oeste); }
+.legend-swatch.sudeste      { background: var(--region-sudeste); }
+.legend-swatch.sul          { background: var(--region-sul); }
+.legend-swatch.active       { background: var(--map-state-active); }
 
 /* ==========================================================================
    Painel de Dados na DIREITA (Compacto e Sem Perda de Conteúdo em Telas HD)
