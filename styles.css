@@ -561,25 +561,27 @@ body {
 
 /* ==========================================================================
    Destaque das Regiões Geográficas no Mapa (Cores Neutras e Harmoniosas)
+/* ==========================================================================
+   Mapa SVG
    ========================================================================== */
 .state-group {
   cursor: pointer;
   outline: none;
 }
 
-/* Fill base por região — sem stroke problemático entre estados */
+/* Stroke branco entre estados — cobre a borda dupla de paths vizinhos */
 .state-group path,
 .state-group polygon {
-  stroke: var(--map-state-border);
-  stroke-width: 0.8px;
+  stroke: #ffffff;
+  stroke-width: 2px;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: fill 0.18s ease;
 }
 
 .state-group .circle {
-  stroke: var(--map-state-border);
-  stroke-width: 0.8px;
+  stroke: #ffffff;
+  stroke-width: 2px;
   transition: fill 0.18s ease;
 }
 
@@ -658,12 +660,12 @@ body {
 .state-group[data-region="Sul"].region-highlighted path,
 .state-group[data-region="Sul"].region-highlighted .circle         { fill: var(--region-sul-hl); }
 
-/* Estado selecionado — azul mais forte, borda escura */
+/* Estado selecionado — azul mais forte, borda escura fina */
 .state-group.active path,
 .state-group.active .circle {
   fill: var(--map-state-active) !important;
-  stroke: var(--map-state-active-border) !important;
-  stroke-width: 1.5px !important;
+  stroke: #ffffff !important;
+  stroke-width: 2px !important;
 }
 
 #active-overlay-layer text {
