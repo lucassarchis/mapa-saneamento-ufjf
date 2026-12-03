@@ -14,11 +14,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Elementos do DOM
   const workspaceEl = document.getElementById("workspace");
+  const brazilSvgEl = document.getElementById("brazil-svg");
   const mapTooltipEl = document.getElementById("map-tooltip");
   const searchInputEl = document.getElementById("state-search");
+
+  // Modais
   const infoModalEl = document.getElementById("info-modal");
   const openInfoBtn = document.getElementById("open-info-btn");
   const closeInfoBtn = document.getElementById("close-info-btn");
+
+  const usageModalEl = document.getElementById("usage-modal");
+  const openUsageBtn = document.getElementById("open-usage-btn");
+  const closeUsageBtn = document.getElementById("close-usage-btn");
+
+  const feedbackModalEl = document.getElementById("feedback-modal");
+  const openFeedbackBtn = document.getElementById("open-feedback-btn");
+  const closeFeedbackBtn = document.getElementById("close-feedback-btn");
+
+  // Formulário de Feedback
+  const feedbackFormEl = document.getElementById("feedback-form");
+  const feedbackTypeEl = document.getElementById("feedback-type");
+  const feedbackStateEl = document.getElementById("feedback-state");
+  const feedbackNameEl = document.getElementById("feedback-name");
+  const feedbackMessageEl = document.getElementById("feedback-message");
+  const copyFeedbackBtn = document.getElementById("copy-feedback-btn");
+  const feedbackStatusEl = document.getElementById("feedback-status");
 
   // Elementos internos do Painel Direito
   const panelUfBadge = document.getElementById("panel-uf-badge");
@@ -49,11 +69,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const ies2004BrasilBar = document.getElementById("ies2004-brasil-bar");
   const ies2004BrasilVal = document.getElementById("ies2004-brasil-val");
 
-  // Renderiza a lista de estados ao fundo separados por região
-  renderBottomRegionsList();
+  // Renderiza a lista verticalizada de estados ao lado do mapa separados por região
+  renderVerticalRegionsList();
 
-  // Inicializa eventos do Mapa SVG
+  // Inicializa eventos do Mapa SVG e Legenda Regional
   initSvgMapEvents();
+  initLegendHighlightEvents();
 
   // Inicializa eventos das Abas de Categorias
   initCategoryTabEvents();
@@ -61,10 +82,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // Inicializa Busca Rápida
   initSearch();
 
-  // Inicializa Modal de Metodologia
-  initModal();
+  // Inicializa Modais (Informações, Modo de Uso, Feedback)
+  initAllModals();
+  initFeedbackForm();
 
-  // Fecha o painel e volta ao mapa geral
+  // Fecha o painel direito e volta à visão inicial
   if (closePanelBtn) {
     closePanelBtn.addEventListener("click", () => {
       resetStateSelection();
@@ -107,6 +129,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  /**
+   * Destaca toda uma região geográfica no mapa ao passar o mouse na legenda ou no card da região
+   */
+  function highlightRegionOnMap(regionName) {
+    if (!brazilSvgEl) return;
+    clearRegionHighlight();
+
+    brazilSvgEl.classList.add("region-highlight-active");
+    document.querySelectorAll(`.state-group[data-region="${regionName}"]`).forEach(el => {
+      el.classList.add("region-highlighted");
+    });
+  }
+
+  function clearRegionHighlight() {
+    if (!brazilSvgEl) return;
+    brazilSvgEl.classList.remove("region-highlight-active");
+    document.querySelectorAll(".state-group.region-highlighted").forEach(el => {
+      el.classList.remove("region-highlighted");
+    });
+  }
+
+  function initLegendHighlightEvents() {
+    const legendItems = document.querySelectorAll(".legend-item[data-region]");
+    legendItems.forEach(item => {
+      const region = item.getAttribute("data-region");
+      item.addEventListener("mouseenter", () => highlightRegionOnMap(region));
+      item.addEventListener("mouseleave", clearRegionHighlight);
+    });
+  }
+
   function showTooltip(e, uf, name, region) {
     mapTooltipEl.innerHTML = `<span class="tooltip-uf">${uf}</span> ${name} (${region})`;
     mapTooltipEl.classList.add("visible");
@@ -128,11 +180,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-   * Renderiza a Lista Minimalista ao Fundo da Tela
+   * Renderiza a Lista Verticalizada ao Lado do Mapa (Separada por Região Geográfica)
    */
-  function renderBottomRegionsList() {
-    const regionsGridEl = document.getElementById("regions-grid");
-    if (!regionsGridEl) return;
+  function renderVerticalRegionsList() {
+    const regionsListEl = document.getElementById("regions-vertical-list");
+    if (!regionsListEl) return;
 
     const regionsMap = {
       "Norte": [],
@@ -152,15 +204,19 @@ document.addEventListener("DOMContentLoaded", () => {
       regionsMap[reg].sort((a, b) => a.nome.localeCompare(b.nome));
     });
 
-    regionsGridEl.innerHTML = "";
+    regionsListEl.innerHTML = "";
 
     Object.entries(regionsMap).forEach(([regName, states]) => {
       const card = document.createElement("div");
       card.className = "region-card";
+      card.setAttribute("data-region", regName);
 
       card.innerHTML = `
         <div class="region-card-title">
-          <span>Região ${regName}</span>
+          <span class="region-title-left">
+            <span class="region-dot" data-region="${regName}"></span>
+            <span>${regName}</span>
+          </span>
           <span class="region-count-badge">${states.length}</span>
         </div>
         <div class="states-pills-wrap">
@@ -173,17 +229,21 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       `;
 
-      regionsGridEl.appendChild(card);
+      // Hover no título da região destaca toda a região no mapa
+      const titleEl = card.querySelector(".region-card-title");
+      titleEl.addEventListener("mouseenter", () => highlightRegionOnMap(regName));
+      titleEl.addEventListener("mouseleave", clearRegionHighlight);
+
+      regionsListEl.appendChild(card);
     });
 
-    // Ouvintes dos botões na lista inferior
+    // Ouvintes dos botões na lista lateral
     const pillBtns = document.querySelectorAll(".state-pill-btn");
     pillBtns.forEach(btn => {
       const uf = btn.getAttribute("data-uf");
 
       btn.addEventListener("click", () => {
         selectState(uf);
-        workspaceEl.scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
       btn.addEventListener("mouseenter", () => {
@@ -221,7 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
       targetGroup.classList.add("active");
     }
 
-    // Atualiza classes ativas na lista ao fundo
+    // Atualiza classes ativas na lista lateral
     document.querySelectorAll(".state-pill-btn").forEach(el => el.classList.remove("active"));
     const targetPill = document.getElementById(`pill-${uf}`);
     if (targetPill) {
@@ -244,7 +304,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-   * Desfaz a seleção e retorna ao Mapa Geral
+   * Desfaz a seleção e retorna à visão inicial
    */
   function resetStateSelection() {
     appState.selectedUF = null;
@@ -267,8 +327,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const cat = btn.getAttribute("data-category");
         appState.selectedCategory = cat;
 
-        catTabBtns.forEach(b => b.classList.remove("active"));
+        catTabBtns.forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
         btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
 
         renderCategoryData();
       });
@@ -276,42 +340,41 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-   * Renderiza a Tabela de Dados Perfeitamente Alinhados (Valores Diretos + Unidade)
+   * Renderiza a Tabela de Dados Alinhados (Valores Diretos + Unidade)
    */
   function renderCategoryData() {
     if (!appState.selectedUF) return;
 
     const state = STATES_DATABASE[appState.selectedUF];
-    const cat = appState.selectedCategory; // 'lancamento', 'infiltracao' ou 'reuso'
+    const cat = appState.selectedCategory;
 
     const stateCatData = state[cat];
     const brasilCatData = BRASIL_DATA[cat];
 
     if (!stateCatData || !brasilCatData) return;
 
-    // Atualiza títulos das colunas
     thStateName.textContent = state.nome;
 
-    // Atualiza a linha de normativos com links diretos
     normStateLink.textContent = `${stateCatData.norma} [LINK]`;
     normStateLink.href = stateCatData.link || "#";
 
     normBrasilLink.textContent = `${brasilCatData.norma} [LINK]`;
     normBrasilLink.href = brasilCatData.link || "#";
 
-    // Constrói as linhas dos parâmetros
     normTableBody.innerHTML = "";
 
     const paramKeys = Object.keys(stateCatData.parametros);
 
     paramKeys.forEach(paramKey => {
-      const meta = PARAM_DEFINITIONS[paramKey] || { sigla: paramKey, nome: paramKey };
+      const meta = PARAM_DEFINITIONS[paramKey] || { sigla: paramKey, nome: paramKey, descricao: "" };
       const stateVal = stateCatData.parametros[paramKey] || "-";
       const brasilVal = brasilCatData.parametros[paramKey] || "-";
 
+      const tooltipText = meta.descricao ? `${meta.nome}: ${meta.descricao}` : meta.nome;
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td class="td-param" title="${meta.nome || meta.sigla}">
+        <td class="td-param" title="${tooltipText}">
           • ${meta.sigla}
         </td>
         <td class="td-state">${stateVal}</td>
@@ -332,7 +395,6 @@ document.addEventListener("DOMContentLoaded", () => {
       sinisaStateTitle.textContent = state.nome;
     }
 
-    // IES0001 (Atendimento com Coleta)
     ies0001StateLabel.textContent = state.nome;
     ies0001StateVal.textContent = `${st.ies0001.toFixed(0)}%`;
     ies0001StateBar.style.width = `${Math.min(st.ies0001, 100)}%`;
@@ -340,7 +402,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ies0001BrasilVal.textContent = `${br.ies0001.toFixed(0)}%`;
     ies0001BrasilBar.style.width = `${Math.min(br.ies0001, 100)}%`;
 
-    // IES2004 (Esgoto Tratado do Coletado)
     ies2004StateLabel.textContent = state.nome;
     ies2004StateVal.textContent = `${st.ies2004.toFixed(0)}%`;
     ies2004StateBar.style.width = `${Math.min(st.ies2004, 100)}%`;
@@ -387,23 +448,113 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-   * Modal de Metodologia e Créditos
+   * Controle Unificado de Modais
    */
-  function initModal() {
-    if (!infoModalEl || !openInfoBtn || !closeInfoBtn) return;
+  function setupModal(modalEl, openBtn, closeBtn, onOpen) {
+    if (!modalEl || !openBtn || !closeBtn) return;
 
-    openInfoBtn.addEventListener("click", () => {
-      infoModalEl.classList.add("open");
+    openBtn.addEventListener("click", () => {
+      if (typeof onOpen === "function") onOpen();
+      modalEl.classList.add("open");
     });
 
-    closeInfoBtn.addEventListener("click", () => {
-      infoModalEl.classList.remove("open");
+    closeBtn.addEventListener("click", () => {
+      modalEl.classList.remove("open");
     });
 
-    infoModalEl.addEventListener("click", (e) => {
-      if (e.target === infoModalEl) {
-        infoModalEl.classList.remove("open");
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) {
+        modalEl.classList.remove("open");
       }
     });
+  }
+
+  function initAllModals() {
+    setupModal(infoModalEl, openInfoBtn, closeInfoBtn);
+    setupModal(usageModalEl, openUsageBtn, closeUsageBtn);
+    setupModal(feedbackModalEl, openFeedbackBtn, closeFeedbackBtn, () => {
+      if (feedbackStateEl && appState.selectedUF) {
+        feedbackStateEl.value = appState.selectedUF;
+      }
+      if (feedbackStatusEl) {
+        feedbackStatusEl.classList.remove("visible");
+      }
+    });
+
+    // Fecha qualquer modal aberto com a tecla Escape
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        [infoModalEl, usageModalEl, feedbackModalEl].forEach(m => {
+          if (m) m.classList.remove("open");
+        });
+      }
+    });
+  }
+
+  /**
+   * Formulário de Feedback & Perguntas
+   */
+  function initFeedbackForm() {
+    if (!feedbackFormEl || !feedbackStateEl) return;
+
+    // Preenche a lista de estados no select
+    const sortedStates = Object.values(STATES_DATABASE).sort((a, b) => a.nome.localeCompare(b.nome));
+    sortedStates.forEach(st => {
+      const opt = document.createElement("option");
+      opt.value = st.uf;
+      opt.textContent = `${st.nome} (${st.uf})`;
+      feedbackStateEl.appendChild(opt);
+    });
+
+    function buildFormattedPayload() {
+      const tipo = feedbackTypeEl?.value || "Feedback";
+      const ufVal = feedbackStateEl?.value || "Geral";
+      const ufLabel = ufVal === "Geral" ? "Brasil (Geral)" : `${STATES_DATABASE[ufVal]?.nome || ufVal} (${ufVal})`;
+      const nome = feedbackNameEl?.value.trim() || "Anônimo";
+      const msg = feedbackMessageEl?.value.trim() || "";
+
+      const title = `[${tipo}] ${ufLabel}`;
+      const body = `**Tipo:** ${tipo}\n**Estado/Região:** ${ufLabel}\n**Remetente:** ${nome}\n\n**Mensagem / Pergunta:**\n${msg}`;
+      return { title, body, msg };
+    }
+
+    // Enviar via GitHub Issues (pré-preenchido)
+    feedbackFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const { title, body, msg } = buildFormattedPayload();
+      if (!msg) return;
+
+      const issueUrl = `https://github.com/lucassarchis/mapa-saneamento-ufjf/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+      window.open(issueUrl, "_blank", "noopener,noreferrer");
+
+      if (feedbackStatusEl) {
+        feedbackStatusEl.textContent = "Abrimos uma nova aba no GitHub para registrar sua pergunta ou feedback!";
+        feedbackStatusEl.classList.add("visible");
+      }
+    });
+
+    // Copiar mensagem formatada para área de transferência
+    if (copyFeedbackBtn) {
+      copyFeedbackBtn.addEventListener("click", async () => {
+        const { title, body, msg } = buildFormattedPayload();
+        if (!msg) {
+          feedbackMessageEl?.focus();
+          return;
+        }
+        const fullText = `${title}\n\n${body}`;
+        try {
+          await navigator.clipboard.writeText(fullText);
+          if (feedbackStatusEl) {
+            feedbackStatusEl.textContent = "✓ Mensagem copiada! Você pode colá-la para enviar à equipe da pesquisa.";
+            feedbackStatusEl.classList.add("visible");
+          }
+        } catch {
+          if (feedbackStatusEl) {
+            feedbackStatusEl.textContent = "Selecione e copie o texto da mensagem acima para enviar.";
+            feedbackStatusEl.classList.add("visible");
+          }
+        }
+      });
+    }
   }
 });

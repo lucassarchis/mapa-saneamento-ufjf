@@ -15,7 +15,7 @@
 <body>
 
   <!-- ========================================================================
-       Header Compacto com os Logos Reais da UFJF e ESA
+       Header Compacto com Logos UFJF/ESA e Ícones de Ação
        ======================================================================== -->
   <header class="site-header">
     <div class="header-inner">
@@ -36,23 +36,41 @@
           <span class="search-icon">🔍</span>
           <input type="text" id="state-search" class="state-search-input" placeholder="Buscar estado (ex: MG)..." aria-label="Buscar estado">
         </div>
-        <button type="button" class="info-btn" id="open-info-btn">
+        <button type="button" class="header-icon-btn accent-btn" id="open-usage-btn" title="Instruções e modo de uso da plataforma">
+          <span>❓ Modo de Uso</span>
+        </button>
+        <button type="button" class="header-icon-btn" id="open-info-btn" title="Contextualização, motivação e metodologia">
           <span>ℹ️ Informações</span>
+        </button>
+        <button type="button" class="header-icon-btn" id="open-feedback-btn" title="Enviar feedback, sugestões ou perguntas">
+          <span>💬 Feedback</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- ========================================================================
-       Área de Trabalho Principal (Mapa na Esquerda, Dados na Direita)
+       Área de Trabalho Principal
+       Esquerda: Estados por Região (Vertical) | Centro: Mapa | Direita: Dados
        ======================================================================== -->
   <main class="app-container">
     <div class="workspace" id="workspace">
 
-      <!-- Seção do Mapa do Brasil (Esquerda / Centro) -->
+      <!-- Sidebar Verticalizada: Estados por Região Geográfica (Ao lado do mapa) -->
+      <aside class="regions-sidebar" id="regions-sidebar" aria-label="Estados por Região Geográfica">
+        <div class="regions-sidebar-header">
+          <h2 class="regions-sidebar-title">📍 Estados por Região</h2>
+          <span class="regions-sidebar-count">27 UFs</span>
+        </div>
+        <div class="regions-vertical-list" id="regions-vertical-list">
+          <!-- Preenchido dinamicamente via app.js -->
+        </div>
+      </aside>
+
+      <!-- Seção Central: Mapa Interativo do Brasil -->
       <section class="map-section" aria-label="Mapa Interativo do Brasil">
         <div class="hero-instruction-banner">
-          <strong>🗺️ Mapa do Brasil:</strong> Clique em qualquer estado no mapa ou na lista regional ao fundo para abrir a análise comparativa na direita.
+          <strong>🗺️ Mapa do Brasil:</strong> Clique em um estado no mapa ou na lista à esquerda para visualizar os normativos e os índices do SINISA.
         </div>
 
         <div class="map-canvas-container">
@@ -374,16 +392,29 @@
           <div class="map-tooltip" id="map-tooltip" role="tooltip"></div>
         </div>
 
-        <div class="map-legend-bar">
-          <div class="legend-item">
-            <span class="legend-swatch default"></span>
-            <span>Estado (Padrão)</span>
+        <!-- Legenda destacando as 5 Regiões Geográficas + Estado Selecionado -->
+        <div class="map-legend-bar" aria-label="Legenda das Regiões Geográficas">
+          <div class="legend-item" data-region="Norte" title="Passe o mouse para destacar a Região Norte">
+            <span class="legend-swatch norte"></span>
+            <span>Norte</span>
           </div>
-          <div class="legend-item">
-            <span class="legend-swatch hover"></span>
-            <span>Ao passar o mouse</span>
+          <div class="legend-item" data-region="Nordeste" title="Passe o mouse para destacar a Região Nordeste">
+            <span class="legend-swatch nordeste"></span>
+            <span>Nordeste</span>
           </div>
-          <div class="legend-item">
+          <div class="legend-item" data-region="Centro-Oeste" title="Passe o mouse para destacar a Região Centro-Oeste">
+            <span class="legend-swatch centro-oeste"></span>
+            <span>Centro-Oeste</span>
+          </div>
+          <div class="legend-item" data-region="Sudeste" title="Passe o mouse para destacar a Região Sudeste">
+            <span class="legend-swatch sudeste"></span>
+            <span>Sudeste</span>
+          </div>
+          <div class="legend-item" data-region="Sul" title="Passe o mouse para destacar a Região Sul">
+            <span class="legend-swatch sul"></span>
+            <span>Sul</span>
+          </div>
+          <div class="legend-item" style="cursor: default;">
             <span class="legend-swatch active"></span>
             <span>Selecionado</span>
           </div>
@@ -392,7 +423,6 @@
 
       <!-- Painel de Dados na DIREITA (Abre ao Clicar no Estado) -->
       <aside class="side-panel" id="side-panel" aria-label="Painel de Dados e Comparação">
-        <!-- Cabeçalho do Estado Selecionado -->
         <div class="panel-header">
           <div class="state-meta-header">
             <div class="state-uf-badge" id="panel-uf-badge">--</div>
@@ -443,7 +473,7 @@
                 </tr>
               </thead>
               <tbody id="norm-table-body">
-                <!-- Preenchido dinamicamente via app.js com valores diretos e unidades -->
+                <!-- Preenchido dinamicamente via app.js -->
               </tbody>
             </table>
           </div>
@@ -452,7 +482,7 @@
           <section class="sinisa-section-bottom" aria-label="Índices de esgotamento sanitário (SINISA)">
             <div class="sinisa-header-title">
               <span>Índices de esgotamento sanitário (SINISA)</span>
-              <span id="sinisa-state-title" style="font-size: 0.75rem; font-weight: 700; color: #0284c7;"></span>
+              <span id="sinisa-state-title" style="font-size: 0.72rem; font-weight: 700; color: #0284c7;"></span>
             </div>
             <div class="sinisa-content-wrap">
               <!-- Métrica 1: IES0001 -->
@@ -503,62 +533,162 @@
       </aside>
 
     </div>
-
-    <!-- ========================================================================
-         Lista Minimalista ao Fundo da Tela (Separados por Região)
-         ======================================================================== -->
-    <section class="bottom-regions-section" id="bottom-regions" aria-label="Estados por Região Geográfica">
-      <div class="bottom-regions-header">
-        <h3 class="bottom-regions-title">Estados por Região Geográfica</h3>
-      </div>
-      <div class="regions-grid" id="regions-grid">
-        <!-- Preenchido dinamicamente via app.js -->
-      </div>
-    </section>
   </main>
 
   <!-- ========================================================================
-       Rodapé Acadêmico
+       Rodapé Acadêmico Compacto
        ======================================================================== -->
   <footer class="site-footer">
-    <div class="app-container">
-      <p>Desenvolvido para divulgação científica e acadêmica • <strong>Universidade Federal de Juiz de Fora (UFJF)</strong></p>
-      <p style="margin-top: 0.15rem;">Faculdade de Engenharia • Departamento de Engenharia Sanitária e Ambiental (ESA)</p>
-      <p style="margin-top: 0.15rem; font-size: 0.72rem;">Pesquisadora: <strong>Katryne Karla Dutra Lopes</strong> • Dados: SINISA / SNIS / CONAMA</p>
-    </div>
+    <span><strong>UFJF</strong> • Faculdade de Engenharia • Engenharia Sanitária e Ambiental (ESA) • Pesquisadora: <strong>Katryne Karla Dutra Lopes</strong> • Dados: SINISA / CONAMA / CNRH</span>
   </footer>
 
   <!-- ========================================================================
-       Modal Informativo
+       Modal 1: Informações, Contextualização, Motivação e Metodologia
        ======================================================================== -->
-  <div class="modal-overlay" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-overlay" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="modal-info-title">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h3 id="modal-title">Sobre a Pesquisa & Metodologia</h3>
+        <h3 id="modal-info-title">ℹ️ Sobre a Plataforma, Contextualização & Metodologia</h3>
         <button type="button" class="modal-close-icon" id="close-info-btn" aria-label="Fechar modal">✕</button>
       </div>
       <div class="modal-body">
-        <h4>Objetivo do Projeto</h4>
+        <h4>Contextualização e Motivação</h4>
         <p>
-          Este mapa interativo foi desenvolvido no âmbito da pesquisa de <strong>Katryne Karla Dutra Lopes</strong> na <strong>Universidade Federal de Juiz de Fora (UFJF)</strong>, no curso de Engenharia Sanitária e Ambiental (ESA).
+          O Brasil convive com grandes desigualdades regionais no acesso à coleta e ao tratamento de esgotos sanitários. Além de ampliar a infraestrutura, é fundamental assegurar que o esgoto tratado tenha uma destinação final segura para a saúde pública e para os ecossistemas.
         </p>
         <p>
-          A plataforma consolida a comparação direta dos arcabouços legais estaduais e federais no Brasil que regem o destino final de efluentes sanitários tratados:
+          Embora a legislação federal defina diretrizes mínimas nacionais (como as Resoluções CONAMA e CNRH), cada estado brasileiro possui competência para estabelecer padrões próprios e mais restritivos. Na prática, essas normas ficam dispersas em dezenas de portarias e deliberações estaduais, dificultando a consulta por estudantes, pesquisadores, gestores e cidadãos.
+        </p>
+        <div class="modal-callout">
+          <strong>Motivação da Plataforma:</strong> Reunir, traduzir e comparar de forma visual, gratuita e intuitiva os padrões estaduais e federais de lançamento, infiltração e reúso de esgotos tratados junto aos indicadores reais de saneamento (SINISA), aproximando a Engenharia Sanitária e Ambiental da sociedade.
+        </div>
+
+        <h4>Objetivo Acadêmico</h4>
+        <p>
+          Este mapa interativo integra a pesquisa desenvolvida por <strong>Katryne Karla Dutra Lopes</strong> na <strong>Universidade Federal de Juiz de Fora (UFJF)</strong>, no curso de Engenharia Sanitária e Ambiental (ESA), consolidando o comparativo dos normativos para:
         </p>
         <ul>
           <li><strong>Lançamento em corpos hídricos superficiais:</strong> rios, lagos e estuários;</li>
-          <li><strong>Infiltração no solo e recarga subterrânea:</strong> sumidouros e proteção de aquíferos;</li>
-          <li><strong>Atividades de reúso não potável:</strong> lavagem urbana, paisagismo, agricultura e indústria.</li>
+          <li><strong>Infiltração no solo e recarga de águas subterrâneas:</strong> proteção de aquíferos e lençóis freáticos;</li>
+          <li><strong>Atividades de reúso não potável:</strong> lavagem urbana, paisagismo, agricultura e processos industriais.</li>
         </ul>
 
         <h4>Indicadores do SINISA (Antigo SNIS)</h4>
         <p>
-          O <strong>SINISA (Sistema Nacional de Informações sobre Saneamento)</strong> do Governo Federal (Ministério das Cidades) monitora os serviços de saneamento básico no Brasil através dos indicadores:
+          O <strong>SINISA (Sistema Nacional de Informações sobre Saneamento)</strong> do Governo Federal monitora a prestação dos serviços no país por meio de indicadores-chave apresentados em gráfico:
         </p>
         <ul>
           <li><strong>IES0001:</strong> Atendimento da população total com rede coletora de esgoto (%).</li>
           <li><strong>IES2004:</strong> Esgoto tratado referido ao esgoto coletado (%).</li>
         </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 2: Modo de Uso / Instruções de Uso
+       ======================================================================== -->
+  <div class="modal-overlay" id="usage-modal" role="dialog" aria-modal="true" aria-labelledby="modal-usage-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-usage-title">❓ Modo de Uso & Instruções</h3>
+        <button type="button" class="modal-close-icon" id="close-usage-btn" aria-label="Fechar modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Esta plataforma foi pensada para ser simples e direta, tanto para estudantes e profissionais da área ambiental quanto para qualquer pessoa interessada em entender o saneamento no seu estado.
+        </p>
+
+        <div class="usage-steps">
+          <div class="usage-step-item">
+            <span class="step-number">1</span>
+            <div class="step-content">
+              <strong>Selecione um Estado Brasileiro</strong>
+              Clique diretamente sobre qualquer estado no <strong>mapa colorido por regiões</strong>, escolha na <strong>lista vertical à esquerda</strong> ou digite a sigla/nome (ex: <em>MG</em>, <em>Bahia</em>) na barra de busca no topo.
+            </div>
+          </div>
+
+          <div class="usage-step-item">
+            <span class="step-number">2</span>
+            <div class="step-content">
+              <strong>Escolha uma das 3 Opções de Destinação</strong>
+              No painel que se abre à direita, clique entre: <em>💧 Lançamento em corpos hídricos</em>, <em>🌱 Infiltração no solo</em> ou <em>🔄 Reúso de efluentes</em>.
+            </div>
+          </div>
+
+          <div class="usage-step-item">
+            <span class="step-number">3</span>
+            <div class="step-content">
+              <strong>Compare o Estado com o Padrão do Brasil</strong>
+              A tabela exibe lado a lado os limites máximos permitidos e as unidades de medida da norma estadual e da norma federal, com botão <strong>[LINK]</strong> para abrir o documento oficial. Passe o mouse sobre os parâmetros (SST, DBO, DQO...) para ver o significado de cada sigla.
+            </div>
+          </div>
+
+          <div class="usage-step-item">
+            <span class="step-number">4</span>
+            <div class="step-content">
+              <strong>Confira os Índices do SINISA ao Final</strong>
+              Logo abaixo da tabela, o gráfico em barras mostra qual porcentagem da população do estado possui rede coletora de esgoto (<strong>IES0001</strong>) e quanto do esgoto coletado é tratado (<strong>IES2004</strong>), em comparação com a média nacional.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal 3: Feedback e Perguntas
+       ======================================================================== -->
+  <div class="modal-overlay" id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="modal-feedback-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-feedback-title">💬 Feedback & Perguntas</h3>
+        <button type="button" class="modal-close-icon" id="close-feedback-btn" aria-label="Fechar modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Encontrou alguma norma atualizada, tem alguma dúvida sobre os parâmetros sanitários ou quer enviar sugestões para aprimorar o mapa? Preencha abaixo:
+        </p>
+
+        <form class="feedback-form" id="feedback-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="feedback-type">Assunto</label>
+              <select id="feedback-type" class="form-control">
+                <option value="Pergunta / Dúvida">Pergunta / Dúvida</option>
+                <option value="Feedback / Sugestão">Feedback / Sugestão</option>
+                <option value="Atualização de Norma">Atualização / Correção de Norma</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="feedback-state">Estado relacionado (opcional)</label>
+              <select id="feedback-state" class="form-control">
+                <option value="Geral">Brasil (Geral)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="feedback-name">Seu nome (opcional)</label>
+            <input type="text" id="feedback-name" class="form-control" placeholder="Ex: Estudante de Engenharia, Visitante...">
+          </div>
+
+          <div class="form-group">
+            <label for="feedback-message">Sua pergunta ou feedback *</label>
+            <textarea id="feedback-message" class="form-control" required placeholder="Escreva sua dúvida, sugestão ou indicação de legislação estadual..."></textarea>
+          </div>
+
+          <div class="feedback-status" id="feedback-status" role="status"></div>
+
+          <div class="feedback-actions">
+            <button type="submit" class="btn-primary">
+              <span>🚀 Enviar via GitHub</span>
+            </button>
+            <button type="button" class="btn-secondary" id="copy-feedback-btn">
+              <span>📋 Copiar Mensagem</span>
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
