@@ -15,6 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Elementos do DOM
   const workspaceEl = document.getElementById("workspace");
   const brazilSvgEl = document.getElementById("brazil-svg");
+  const hoverOverlayLayer = document.getElementById("hover-overlay-layer");
+  const activeOverlayLayer = document.getElementById("active-overlay-layer");
   const mapTooltipEl = document.getElementById("map-tooltip");
   const searchInputEl = document.getElementById("state-search");
 
@@ -97,6 +99,66 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
+   * Renderiza um estado na camada de destaque (hover ou seleção) para garantir borda 100% visível
+   */
+  function renderStateHoverOverlay(uf) {
+    if (!hoverOverlayLayer) return;
+    clearStateHoverOverlay();
+    if (!uf || uf === appState.selectedUF) return;
+
+    const group = document.getElementById(`state-${uf}`);
+    if (!group) return;
+
+    group.classList.add("hovered");
+    const pathEl = group.querySelector("path");
+    const textEl = group.querySelector("text");
+
+    if (pathEl) {
+      const pathClone = pathEl.cloneNode(false);
+      hoverOverlayLayer.appendChild(pathClone);
+    }
+    if (textEl) {
+      const textClone = textEl.cloneNode(true);
+      hoverOverlayLayer.appendChild(textClone);
+    }
+  }
+
+  function clearStateHoverOverlay() {
+    document.querySelectorAll(".state-group.hovered").forEach(el => {
+      el.classList.remove("hovered");
+    });
+    if (hoverOverlayLayer) {
+      hoverOverlayLayer.innerHTML = "";
+    }
+  }
+
+  function renderStateActiveOverlay(uf) {
+    if (!activeOverlayLayer) return;
+    activeOverlayLayer.innerHTML = "";
+    if (!uf) return;
+
+    const group = document.getElementById(`state-${uf}`);
+    if (!group) return;
+
+    const pathEl = group.querySelector("path");
+    const textEl = group.querySelector("text");
+
+    if (pathEl) {
+      const outerBorder = pathEl.cloneNode(false);
+      outerBorder.setAttribute("class", "active-border-outer");
+      activeOverlayLayer.appendChild(outerBorder);
+
+      const innerWhiteBorder = pathEl.cloneNode(false);
+      innerWhiteBorder.setAttribute("class", "active-border-inner");
+      activeOverlayLayer.appendChild(innerWhiteBorder);
+    }
+    if (textEl) {
+      const textClone = textEl.cloneNode(true);
+      activeOverlayLayer.appendChild(textClone);
+    }
+  }
+
+  /**
    * Eventos nos elementos do Mapa SVG
    */
   function initSvgMapEvents() {
@@ -108,6 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const region = group.getAttribute("data-region");
 
       group.addEventListener("mouseenter", (e) => {
+        renderStateHoverOverlay(uf);
         showTooltip(e, uf, name, region);
       });
 
@@ -116,6 +179,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       group.addEventListener("mouseleave", () => {
+        clearStateHoverOverlay();
         hideTooltip();
       });
 
@@ -250,17 +314,11 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       btn.addEventListener("mouseenter", () => {
-        const svgGroup = document.getElementById(`state-${uf}`);
-        if (svgGroup && !svgGroup.classList.contains("active")) {
-          svgGroup.querySelector("path")?.setAttribute("style", "fill: #38bdf8 !important");
-        }
+        renderStateHoverOverlay(uf);
       });
 
       btn.addEventListener("mouseleave", () => {
-        const svgGroup = document.getElementById(`state-${uf}`);
-        if (svgGroup && !svgGroup.classList.contains("active")) {
-          svgGroup.querySelector("path")?.removeAttribute("style");
-        }
+        clearStateHoverOverlay();
       });
     });
   }
@@ -273,16 +331,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!stateData) return;
 
     appState.selectedUF = uf;
+    clearStateHoverOverlay();
 
     // Atualiza classes ativas no SVG
     document.querySelectorAll(".state-group").forEach(el => {
       el.classList.remove("active");
-      el.querySelector("path")?.removeAttribute("style");
     });
     const targetGroup = document.getElementById(`state-${uf}`);
     if (targetGroup) {
       targetGroup.classList.add("active");
     }
+    renderStateActiveOverlay(uf);
 
     // Atualiza classes ativas na lista lateral
     document.querySelectorAll(".state-pill-btn").forEach(el => el.classList.remove("active"));
@@ -311,10 +370,11 @@ document.addEventListener("DOMContentLoaded", () => {
    */
   function resetStateSelection() {
     appState.selectedUF = null;
+    clearStateHoverOverlay();
+    renderStateActiveOverlay(null);
 
     document.querySelectorAll(".state-group").forEach(el => {
       el.classList.remove("active");
-      el.querySelector("path")?.removeAttribute("style");
     });
     document.querySelectorAll(".state-pill-btn").forEach(el => el.classList.remove("active"));
 

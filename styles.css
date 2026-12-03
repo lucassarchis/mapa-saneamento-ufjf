@@ -600,6 +600,18 @@ body {
   user-select: none;
 }
 
+.state-group text.label-sm,
+#hover-overlay-layer text.label-sm,
+#active-overlay-layer text.label-sm {
+  font-size: 7.6px;
+}
+
+.state-group text.label-xs,
+#hover-overlay-layer text.label-xs,
+#active-overlay-layer text.label-xs {
+  font-size: 6.2px;
+}
+
 #brazil-svg.region-highlight-active .state-group:not(.region-highlighted):not(.active) {
   opacity: 0.42;
 }
@@ -609,30 +621,52 @@ body {
   stroke-width: 1.6px;
 }
 
-.state-group:hover path {
-  fill: var(--map-state-hover) !important;
+/* Destaque leve ao passar o mouse (via mapa ou lista lateral) */
+.state-group:hover path,
+.state-group.hovered path {
+  filter: brightness(1.08);
+}
+
+#hover-overlay-layer path {
+  fill: rgba(255, 255, 255, 0.24);
   stroke: #ffffff;
-  stroke-width: 1.8px;
+  stroke-width: 2.1px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2.5px rgba(15, 43, 72, 0.45));
 }
 
-.state-group:hover .circle {
-  fill: var(--map-state-hover) !important;
+#hover-overlay-layer text,
+#active-overlay-layer text {
+  fill: #ffffff;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+  user-select: none;
 }
 
+/* Estado Selecionado: Preenchimento + Borda Completa (Branca destacada + Contorno) */
 .state-group.active path {
   fill: var(--map-state-active) !important;
-  stroke: var(--map-state-active-border);
-  stroke-width: 2.2px;
 }
 
-.state-group.active .circle {
-  fill: var(--map-state-active) !important;
+#active-overlay-layer .active-border-outer {
+  fill: none;
   stroke: var(--map-state-active-border);
-  stroke-width: 2.2px;
+  stroke-width: 3.6px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 5px rgba(15, 43, 72, 0.35));
 }
 
-.state-group.active {
-  filter: drop-shadow(0 4px 10px rgba(2, 132, 199, 0.45));
+#active-overlay-layer .active-border-inner {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.8px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .map-tooltip {
