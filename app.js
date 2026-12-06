@@ -430,13 +430,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const tooltipText = meta.descricao ? `${meta.nome}: ${meta.descricao}` : meta.nome;
 
+      // Converte \n em <br> para preservar formatação multilinha
+      function fmt(v) {
+        return String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>");
+      }
+
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td class="td-param" title="${tooltipText}">
           • ${meta.sigla}
         </td>
-        <td class="td-state">${stateVal}</td>
-        <td class="td-brasil">${brasilVal}</td>
+        <td class="td-state">${fmt(stateVal)}</td>
+        <td class="td-brasil">${fmt(brasilVal)}</td>
       `;
       normTableBody.appendChild(tr);
     });

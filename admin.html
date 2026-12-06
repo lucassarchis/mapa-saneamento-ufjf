@@ -382,6 +382,18 @@
       background: var(--warning-bg);
     }
 
+    .edit-textarea {
+      resize: vertical;
+      min-height: 36px;
+      line-height: 1.5;
+      font-family: inherit;
+    }
+
+    .td-current-pre {
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
     /* ── Rodapé de ação ─────────────────────────────── */
     .editor-footer {
       position: sticky;
@@ -874,13 +886,31 @@
     }
 
     function buildRow(label, desc, currentVal, path) {
-      const safe = String(currentVal).replace(/"/g, '&quot;');
+      const isSingleLine = path.includes('|norma') || path.includes('|link') || path.includes('sinisa');
+      const safeVal = String(currentVal);
+
+      if (isSingleLine) {
+        const safeAttr = safeVal.replace(/"/g, '&quot;');
+        return `
+          <tr>
+            <td class="td-label">${label}<small>${desc}</small></td>
+            <td class="td-current">${safeVal}</td>
+            <td>
+              <input class="edit-input" type="text" data-path="${path}" value="${safeAttr}" placeholder="${safeAttr}">
+            </td>
+          </tr>
+        `;
+      }
+
+      // Campo multilinha: usa textarea para preservar quebras de linha
+      // Exibe \n como quebra real no textarea
+      const safeHtml = safeVal.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
       return `
         <tr>
           <td class="td-label">${label}<small>${desc}</small></td>
-          <td class="td-current">${currentVal}</td>
+          <td class="td-current td-current-pre">${safeHtml.replace(/\n/g,'<br>')}</td>
           <td>
-            <input class="edit-input" type="text" data-path="${path}" value="${safe}" placeholder="${safe}">
+            <textarea class="edit-input edit-textarea" data-path="${path}" rows="1" placeholder="${safeVal.replace(/"/g,'&quot;')}">${safeHtml}</textarea>
           </td>
         </tr>
       `;
@@ -890,7 +920,15 @@
     function attachInputListeners(container) {
       container.querySelectorAll('.edit-input').forEach(input => {
         input.addEventListener('input', () => onInputChange(input));
-        // Detectar valor original corretamente ao montar
+        // Auto-ajusta altura do textarea conforme o conteúdo
+        if (input.tagName === 'TEXTAREA') {
+          input.style.height = 'auto';
+          input.style.height = input.scrollHeight + 'px';
+          input.addEventListener('input', () => {
+            input.style.height = 'auto';
+            input.style.height = input.scrollHeight + 'px';
+          });
+        }
         const path = input.dataset.path;
         const orig = resolveOriginalValue(path);
         if (input.value !== String(orig)) {
