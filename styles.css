@@ -266,7 +266,8 @@ body {
 
 /* Estado Selecionado: Regiões (Esquerda) + Mapa (Centro) + Dados (Direita) */
 .workspace.has-state-selected {
-  grid-template-columns: 205px minmax(290px, 1fr) minmax(410px, 490px);
+  grid-template-columns: 205px minmax(290px, 1fr) minmax(460px, 560px);
+  gap: 0.4rem;
 }
 
 /* Ajuste fino para Notebooks HD (1280px - 1366px e 125% DPI ~1092px) */
@@ -277,7 +278,8 @@ body {
   }
 
   .workspace.has-state-selected {
-    grid-template-columns: 190px minmax(270px, 1fr) minmax(390px, 445px);
+    grid-template-columns: 190px minmax(270px, 1fr) minmax(430px, 500px);
+    gap: 0.35rem;
   }
 }
 
@@ -1044,11 +1046,19 @@ body {
   font-weight: 600;
   color: #0369a1;
   border-right: 1px solid var(--border-subtle);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  min-width: 140px;
 }
 
 .norm-table td.td-brasil {
   font-weight: 600;
   color: #334155;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  min-width: 140px;
 }
 
 /* 3. Seção SINISA ao Final */
