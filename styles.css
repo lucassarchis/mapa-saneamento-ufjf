@@ -228,6 +228,19 @@ body {
   background: #e0f2fe;
 }
 
+.header-icon-btn.admin-btn {
+  text-decoration: none;
+  background: var(--primary-navy);
+  color: #ffffff;
+  border-color: var(--primary-navy);
+}
+
+.header-icon-btn.admin-btn:hover {
+  background: #1a3f63;
+  border-color: #1a3f63;
+  color: #ffffff;
+}
+
 /* ==========================================================================
    Container Principal e Proporções Responsivas (HD 720p/768p até Full HD)
    ========================================================================== */
