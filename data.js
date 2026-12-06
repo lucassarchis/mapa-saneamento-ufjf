@@ -624,7 +624,7 @@ const STATES_DATABASE = {
           DBO: "≤ 60 mg/L (ou ≥ 75%)",
           N_NH4: "≤ 20 mg/L",
           Ptotal: "≤ 3,0 mg/L",
-          Coliformes: "Conforme a classe do corpo receptor: Ausente (classe especial) ≤ 10⁴ NMP/100 mL (classe 1) ≤ 10⁵ NMP/100 mL (classe 2) ≤ 10⁶ NMP/100 mL (classe 3)"
+          Coliformes: "Conforme a classe do corpo receptor:\nAusente (classe especial)\n≤ 10⁴ NMP/100 mL (classe 1)\n≤ 10⁵ NMP/100 mL (classe 2)\n≤ 10⁶ NMP/100 mL (classe 3)"
         }
       },
       infiltracao: {
