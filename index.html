@@ -10,25 +10,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script>
-    // Carrega data.js com cache-busting baseado em version.json
-    // O painel de controle atualiza version.json a cada publicação
-    (function () {
-      fetch('version.json?nocache=' + Date.now())
-        .then(r => r.json())
-        .then(({ v }) => {
-          const s = document.createElement('script');
-          s.src = 'data.js?v=' + v;
-          s.defer = true;
-          document.head.appendChild(s);
-        })
-        .catch(() => {
-          // Fallback: carrega sem versão se version.json não existir
-          const s = document.createElement('script');
-          s.src = 'data.js';
-          s.defer = true;
-          document.head.appendChild(s);
-        });
+    // Cache-bust: força o navegador a sempre buscar o data.js atualizado.
+    // Usa document.write para garantir carregamento síncrono (antes do app.js).
+    var _cbv = (function() {
+      try {
+        var x = new XMLHttpRequest();
+        x.open('GET', 'version.json?t=' + Date.now(), false); // síncrono
+        x.send();
+        return JSON.parse(x.responseText).v || Date.now();
+      } catch(e) { return Date.now(); }
     })();
+    document.write('<script src="data.js?v=' + _cbv + '"><\/script>');
   </script>
   <script src="app.js" defer></script>
 </head>
