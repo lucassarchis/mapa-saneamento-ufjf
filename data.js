@@ -513,15 +513,15 @@ const STATES_DATABASE = {
       regiao: "Nordeste",
       capital: "Salvador",
       sinisa: {
-        ies0001: 0,
+        ies0001: 42.3,
         ies2004: 84.5
       },
       lancamento: {
         norma: "Resolução CEPRAM 4.327/2013",
         link: "http://www.inema.ba.gov.br/",
         parametros: {
-          SST: "≤ 100 mg/L",
-          Ssed: "< 1,0 mL/L",
+          SST: "Teste de subida",
+          Ssed: "Teste de descida",
           DQO: "≤ 180 mg/L",
           DBO: "≤ 60 mg/L (ou ≥ 75%)",
           N_NH4: "≤ 20 mg/L",
