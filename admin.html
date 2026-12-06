@@ -640,6 +640,7 @@
     const REPO_OWNER = 'lucassarchis';
     const REPO_NAME  = 'mapa-saneamento-ufjf';
     const DATA_PATH  = 'data.js';
+    const VERSION_PATH = 'version.json';
     const BRANCH     = 'main';
 
     // ── Estado da aplicação ──────────────────────────
@@ -1020,7 +1021,8 @@
         // 4. Serializa → novo conteúdo de data.js
         const newContent = generateDataJsFrom(remoteParams, remoteWorking);
 
-        // 5. Faz o commit com SHA fresco
+        // 5. Faz o commit do data.js com SHA fresco
+        const commitMsg = `painel: atualiza dados de ${selectedKey} (${Object.keys(pendingChanges).length} campos)`;
         const commitRes = await fetch(
           `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}`,
           {
@@ -1031,7 +1033,7 @@
               'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-              message: `painel: atualiza dados de ${selectedKey} (${Object.keys(pendingChanges).length} campos)`,
+              message: commitMsg,
               content: btoa(unescape(encodeURIComponent(newContent))),
               sha,
               branch: BRANCH
@@ -1043,6 +1045,39 @@
           const err = await commitRes.json().catch(() => ({}));
           throw new Error(err.message || `HTTP ${commitRes.status} ao fazer commit`);
         }
+
+        // 6. Atualiza version.json para forçar cache-bust no index.html
+        const newVersion = String(Date.now());
+        const versionContent = JSON.stringify({ v: newVersion });
+
+        // Busca SHA atual do version.json
+        const verShaRes = await fetch(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${VERSION_PATH}?ref=${BRANCH}&t=${Date.now()}`,
+          { headers: { Authorization: `Bearer ${githubToken}`, Accept: 'application/vnd.github+json' } }
+        );
+
+        const verBody = verShaRes.ok ? await verShaRes.json() : null;
+        const verSha  = verBody?.sha;
+
+        const verPayload = {
+          message: `painel: cache-bust v${newVersion}`,
+          content: btoa(unescape(encodeURIComponent(versionContent))),
+          branch: BRANCH
+        };
+        if (verSha) verPayload.sha = verSha;
+
+        await fetch(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${VERSION_PATH}`,
+          {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${githubToken}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(verPayload)
+          }
+        );
 
         // Sucesso: sincroniza workingData com o que foi salvo e limpa pendências
         Object.assign(workingData, JSON.parse(JSON.stringify(remoteWorking)));
