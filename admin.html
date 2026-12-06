@@ -642,6 +642,7 @@
     const DATA_PATH  = 'data.js';
     const VERSION_PATH = 'version.json';
     const BRANCH     = 'main';
+    const SITE_URL   = `https://${REPO_OWNER}.github.io/${REPO_NAME}`;
 
     // ── Estado da aplicação ──────────────────────────
     let selectedKey  = null;   // 'BRASIL' ou UF (ex: 'MG')
@@ -702,23 +703,19 @@
         b.classList.toggle('active', b.dataset.key === key);
       });
 
-      // Busca dados frescos do GitHub antes de renderizar o editor
-      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}?ref=${BRANCH}&t=${Date.now()}`,
-        { headers: githubToken ? { Authorization: `Bearer ${githubToken}`, Accept: 'application/vnd.github+json' } : {} }
-      )
-      .then(r => r.ok ? r.json() : null)
-      .then(json => {
-        if (json?.content) {
-          const js = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ''))));
-          const fn = new Function(js + '\nreturn { STATES_DATABASE, BRASIL_DATA, PARAM_DEFINITIONS };');
-          const fresh = fn();
-          // Atualiza workingData e originalData com os dados remotos
-          Object.assign(workingData, { BRASIL: fresh.BRASIL_DATA, ...fresh.STATES_DATABASE });
-          Object.assign(originalData, JSON.parse(JSON.stringify(workingData)));
-        }
-      })
-      .catch(() => {}) // em caso de falha, usa dados já em memória
-      .finally(() => renderEditor(key));
+      // Mesma lógica do app.js: busca data.js público com no-cache
+      fetch(`${SITE_URL}/${DATA_PATH}?t=${Date.now()}`, { cache: 'no-store' })
+        .then(r => r.ok ? r.text() : null)
+        .then(js => {
+          if (js) {
+            const fn = new Function(js + '\nreturn { STATES_DATABASE, BRASIL_DATA, PARAM_DEFINITIONS };');
+            const fresh = fn();
+            Object.assign(workingData, { BRASIL: fresh.BRASIL_DATA, ...fresh.STATES_DATABASE });
+            Object.assign(originalData, JSON.parse(JSON.stringify(workingData)));
+          }
+        })
+        .catch(() => {})
+        .finally(() => renderEditor(key));
     }
 
     // ── EDITOR ───────────────────────────────────────
