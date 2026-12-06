@@ -78,7 +78,7 @@ const BRASIL_DATA = {
     norma: "Conama 430/2011",
     link: "http://conama.mma.gov.br/?option=com_sisconama&task=arquivo.download&id=648",
     parametros: {
-      SST: "Padrão da classe",
+      SST: "Classe 1: 1",
       Ssed: "< 1,0 mL/L",
       DQO: "-",
       DBO: "≤ 120 mg/L (ou ≥ 60%)",
@@ -624,7 +624,7 @@ const STATES_DATABASE = {
           DBO: "≤ 60 mg/L (ou ≥ 75%)",
           N_NH4: "≤ 20 mg/L",
           Ptotal: "≤ 3,0 mg/L",
-          Coliformes: "< 1.000 UFC/100 mL"
+          Coliformes: "Conforme a classe do corpo receptor: Ausente (classe especial) ≤ 10⁴ NMP/100 mL (classe 1) ≤ 10⁵ NMP/100 mL (classe 2) ≤ 10⁶ NMP/100 mL (classe 3)"
         }
       },
       infiltracao: {
