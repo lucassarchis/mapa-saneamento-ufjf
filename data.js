@@ -513,7 +513,7 @@ const STATES_DATABASE = {
       regiao: "Nordeste",
       capital: "Salvador",
       sinisa: {
-        ies0001: 42.3,
+        ies0001: 0,
         ies2004: 84.5
       },
       lancamento: {
