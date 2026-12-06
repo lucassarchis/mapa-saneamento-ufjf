@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Controle | Mapa Interativo UFJF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="data.js"></script>
+  <script>
+    // Protege o painel — redireciona para login se não autenticado
+    if (sessionStorage.getItem('auth') !== 'ok') {
+      window.location.replace('login.html');
+    }
+  </script>
+  <style>
+    :root {
+      --primary-navy:      #0f2b48;
+      --primary-blue:      #0284c7;
+      --primary-dark-blue: #0369a1;
+      --primary-light-blue:#e0f2fe;
+      --bg-primary:        #f4f6f9;
+      --bg-surface:        #ffffff;
+      --bg-subtle:         #f1f5f9;
+      --border-subtle:     #e2e8f0;
+      --border-strong:     #cbd5e1;
+      --text-main:         #0f172a;
+      --text-secondary:    #475569;
+      --text-muted:        #64748b;
+      --success:           #16a34a;
+      --success-bg:        #f0fdf4;
+      --success-border:    #bbf7d0;
+      --error:             #dc2626;
+      --error-bg:          #fef2f2;
+      --error-border:      #fecaca;
+      --warning:           #d97706;
+      --warning-bg:        #fffbeb;
+      --warning-border:    #fde68a;
+      --shadow-sm:  0 1px 2px rgba(0,0,0,.05);
+      --shadow-md:  0 4px 10px -2px rgba(15,23,42,.08);
+      --shadow-lg:  0 12px 24px -4px rgba(15,23,42,.12);
+      --radius-sm:  6px;
+      --radius-md:  8px;
+      --radius-lg:  12px;
+      --transition: 180ms cubic-bezier(.4,0,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-family: 'Inter', system-ui, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* ── Header ─────────────────────────────────────── */
+    .admin-header {
+      background: var(--primary-navy);
+      color: #fff;
+      padding: .6rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: .9rem;
+    }
+
+    .header-left img { height: 36px; width: auto; filter: brightness(0) invert(1); }
+
+    .header-titles h1 {
+      font-size: .95rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .header-titles p {
+      font-size: .72rem;
+      opacity: .7;
+      line-height: 1.3;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .45rem .85rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), opacity var(--transition);
+    }
+
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.2);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.2); }
+
+    .btn-primary {
+      background: var(--primary-blue);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark-blue); }
+
+    .btn-danger {
+      background: var(--error);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+
+    /* ── Layout principal ───────────────────────────── */
+    .admin-layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* ── Sidebar ────────────────────────────────────── */
+    .sidebar {
+      width: 260px;
+      min-width: 220px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sidebar-title {
+      padding: .9rem 1rem .6rem;
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface);
+      z-index: 1;
+    }
+
+    .state-btn {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      width: 100%;
+      padding: .5rem 1rem;
+      background: none;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .85rem;
+      color: var(--text-main);
+      transition: background var(--transition);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .state-btn:hover { background: var(--bg-subtle); }
+
+    .state-btn.active {
+      background: var(--primary-light-blue);
+      color: var(--primary-navy);
+      font-weight: 600;
+    }
+
+    .state-uf-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      min-width: 32px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .state-btn.active .state-uf-badge {
+      background: var(--primary-navy);
+      color: #fff;
+      border-color: var(--primary-navy);
+    }
+
+    /* ── Área de edição ─────────────────────────────── */
+    .editor-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: .75rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 3rem;
+    }
+
+    .empty-icon { font-size: 3rem; opacity: .4; }
+
+    .empty-state h2 { font-size: 1.1rem; color: var(--text-secondary); }
+    .empty-state p  { font-size: .85rem; max-width: 320px; line-height: 1.5; }
+
+    /* ── Cabeçalho do editor ────────────────────────── */
+    .editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .editor-title {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+
+    .editor-uf-badge {
+      width: 48px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--primary-navy);
+      color: #fff;
+      font-size: .9rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .editor-title h2 { font-size: 1.15rem; font-weight: 700; }
+    .editor-title p  { font-size: .8rem; color: var(--text-muted); margin-top: .1rem; }
+
+    /* ── Bloco de seção ─────────────────────────────── */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .section-card-header {
+      padding: .75rem 1.25rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .section-card-header h3 {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+    }
+
+    .section-tag {
+      font-size: .68rem;
+      font-weight: 600;
+      padding: .15rem .5rem;
+      border-radius: var(--radius-full);
+      background: var(--primary-light-blue);
+      color: var(--primary-dark-blue);
+    }
+
+    /* ── Tabela de edição ───────────────────────────── */
+    .edit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+    }
+
+    .edit-table thead th {
+      padding: .55rem 1rem;
+      text-align: left;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .edit-table thead th:first-child { width: 32%; }
+    .edit-table thead th:nth-child(2) { width: 30%; }
+    .edit-table thead th:nth-child(3) { width: 38%; }
+
+    .edit-table tbody tr { border-bottom: 1px solid var(--border-subtle); }
+    .edit-table tbody tr:last-child { border-bottom: none; }
+    .edit-table tbody tr:hover td { background: #fafbfc; }
+
+    .edit-table td {
+      padding: .5rem 1rem;
+      vertical-align: middle;
+    }
+
+    .td-label {
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .td-label small {
+      display: block;
+      font-weight: 400;
+      font-size: .72rem;
+      color: var(--text-muted);
+      margin-top: .1rem;
+    }
+
+    .td-current {
+      font-size: .82rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+
+    .edit-input {
+      width: 100%;
+      padding: .4rem .65rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: .82rem;
+      color: var(--text-main);
+      background: #fff;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    .edit-input:focus {
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 3px rgba(2,132,199,.1);
+    }
+
+    .edit-input.modified {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+    }
+
+    /* ── Rodapé de ação ─────────────────────────────── */
+    .editor-footer {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      box-shadow: 0 -4px 12px rgba(0,0,0,.06);
+    }
+
+    .footer-info {
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+
+    .footer-info strong {
+      color: var(--warning);
+    }
+
+    /* ── Toast / Alerta ─────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: .75rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-size: .85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn .25s ease;
+      pointer-events: auto;
+      max-width: 360px;
+    }
+
+    .toast.success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--success); }
+    .toast.error   { background: var(--error-bg);   border: 1px solid var(--error-border);   color: var(--error);   }
+    .toast.info    { background: var(--primary-light-blue); border: 1px solid #bae6fd; color: var(--primary-dark-blue); }
+    .toast.warning { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning); }
+
+    @keyframes slideIn {
+      from { transform: translateX(2rem); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+
+    /* ── Modal de token ─────────────────────────────── */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 500px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .modal-box h2 { font-size: 1.1rem; font-weight: 700; }
+    .modal-box p  { font-size: .85rem; color: var(--text-secondary); line-height: 1.55; }
+
+    .modal-box .form-group { display: flex; flex-direction: column; gap: .35rem; }
+
+    .modal-box label {
+      font-size: .78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .modal-box input {
+      padding: .55rem .8rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .modal-box input:focus { border-color: var(--primary-blue); }
+
+    .modal-actions { display: flex; gap: .6rem; justify-content: flex-end; }
+
+    .modal-hint {
+      font-size: .75rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: .6rem .85rem;
+      line-height: 1.5;
+    }
+
+    .modal-hint a { color: var(--primary-blue); }
+
+    /* ── Spinner ─────────────────────────────────────── */
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Badge de modificações ──────────────────────── */
+    .changes-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: var(--warning);
+      color: #fff;
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 0 5px;
+    }
+
+    /* ── Responsivo ─────────────────────────────────── */
+    @media (max-width: 700px) {
+      .admin-layout { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border-subtle); max-height: 220px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+  <header class="admin-header">
+    <div class="header-left">
+      <img src="logo-ufjf-transp.png" alt="Logo UFJF">
+      <div class="header-titles">
+        <h1>Painel de Controle</h1>
+        <p>Mapa Interativo de Saneamento — UFJF/ESA</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-ghost" id="btn-configure-token" title="Configurar token de acesso à API do GitHub">
+        🔑 Token GitHub
+      </button>
+      <a href="index.html" class="btn btn-ghost">← Voltar ao Mapa</a>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════ LAYOUT ═══════════════════════════════ -->
+  <div class="admin-layout">
+
+    <!-- Sidebar: lista de estados -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-title">Selecionar estado</div>
+      <!-- preenchida via JS -->
+    </aside>
+
+    <!-- Área principal: editor -->
+    <div class="editor-area" id="editor-area">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">🗺️</div>
+        <h2>Nenhum estado selecionado</h2>
+        <p>Escolha um estado (ou Brasil) na lista à esquerda para editar os dados exibidos no mapa.</p>
+      </div>
+      <!-- Conteúdo do editor injetado aqui via JS -->
+    </div>
+
+  </div>
+
+  <!-- Rodapé fixo de salvar -->
+  <div class="editor-footer" id="editor-footer" style="display:none">
+    <div class="footer-info" id="footer-info">
+      Nenhuma alteração pendente.
+    </div>
+    <div style="display:flex;gap:.6rem;align-items:center">
+      <button class="btn btn-ghost" id="btn-discard" style="color:var(--error);border-color:var(--error-border)">
+        ✕ Descartar alterações
+      </button>
+      <button class="btn btn-success" id="btn-save" disabled>
+        💾 Salvar e publicar
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ MODAIS ═══════════════════════════════ -->
+
+  <!-- Modal: configurar token -->
+  <div class="modal-backdrop" id="token-modal">
+    <div class="modal-box">
+      <h2>🔑 Token de Acesso GitHub</h2>
+      <p>Para salvar alterações, o painel precisa de um <strong>Personal Access Token</strong> com permissão <code>Contents: Read and Write</code> no repositório.</p>
+      <div class="form-group">
+        <label for="token-input">Personal Access Token (fine-grained ou classic)</label>
+        <input type="password" id="token-input" placeholder="ghp_... ou github_pat_..." autocomplete="off">
+      </div>
+      <div class="modal-hint">
+        Crie em <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>.
+        O token fica apenas nesta sessão do navegador e não é enviado a nenhum servidor externo.
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btn-token-cancel" style="color:var(--text-secondary)">Cancelar</button>
+        <button class="btn btn-primary" id="btn-token-save">Salvar token</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: confirmação de salvar -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-box">
+      <h2>💾 Confirmar publicação</h2>
+      <p id="confirm-text">Isso vai fazer um commit no repositório GitHub e redesenhar o site. Deseja continuar?</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btn-confirm-cancel" style="color:var(--text-secondary)">Cancelar</button>
+        <button class="btn btn-success" id="btn-confirm-ok">Sim, publicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
+  <script>
+  (() => {
+    'use strict';
+
+    // ── Constantes do repositório ────────────────────
+    const REPO_OWNER = 'lucassarchis';
+    const REPO_NAME  = 'mapa-saneamento-ufjf';
+    const DATA_PATH  = 'data.js';
+    const BRANCH     = 'main';
+
+    // ── Estado da aplicação ──────────────────────────
+    let selectedKey  = null;   // 'BRASIL' ou UF (ex: 'MG')
+    let pendingChanges = {};   // { fieldPath: novoValor }
+    let githubToken  = sessionStorage.getItem('admin_token') || '';
+
+    // ── Deep-clone dos dados originais ──────────────
+    // Usamos JSON para garantir cópia independente
+    const originalData = JSON.parse(JSON.stringify({
+      BRASIL: BRASIL_DATA,
+      ...STATES_DATABASE
+    }));
+
+    // Dados mutáveis (os que vamos editar)
+    const workingData = JSON.parse(JSON.stringify(originalData));
+
+    // ── Referências DOM ──────────────────────────────
+    const sidebar        = document.getElementById('sidebar');
+    const editorArea     = document.getElementById('editor-area');
+    const emptyState     = document.getElementById('empty-state');
+    const editorFooter   = document.getElementById('editor-footer');
+    const footerInfo     = document.getElementById('footer-info');
+    const btnSave        = document.getElementById('btn-save');
+    const btnDiscard     = document.getElementById('btn-discard');
+    const tokenModal     = document.getElementById('token-modal');
+    const confirmModal   = document.getElementById('confirm-modal');
+    const tokenInput     = document.getElementById('token-input');
+    const btnTokenSave   = document.getElementById('btn-token-save');
+    const btnTokenCancel = document.getElementById('btn-token-cancel');
+    const btnConfirmOk   = document.getElementById('btn-confirm-ok');
+    const btnConfirmCancel = document.getElementById('btn-confirm-cancel');
+    const toastContainer = document.getElementById('toast-container');
+
+    // ── SIDEBAR ──────────────────────────────────────
+    function buildSidebar() {
+      const items = [
+        { key: 'BRASIL', label: 'Brasil (Federal)', badge: 'BR' },
+        ...Object.values(STATES_DATABASE)
+          .sort((a, b) => a.nome.localeCompare(b.nome))
+          .map(s => ({ key: s.uf, label: s.nome, badge: s.uf }))
+      ];
+
+      items.forEach(({ key, label, badge }) => {
+        const btn = document.createElement('button');
+        btn.className = 'state-btn';
+        btn.dataset.key = key;
+        btn.innerHTML = `<span class="state-uf-badge">${badge}</span><span>${label}</span>`;
+        btn.addEventListener('click', () => selectEntry(key));
+        sidebar.appendChild(btn);
+      });
+    }
+
+    function selectEntry(key) {
+      selectedKey = key;
+
+      // Atualiza classe ativa
+      sidebar.querySelectorAll('.state-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.key === key);
+      });
+
+      renderEditor(key);
+    }
+
+    // ── EDITOR ───────────────────────────────────────
+    function renderEditor(key) {
+      // Remove editor anterior (preserva empty-state no DOM mas esconde)
+      emptyState.style.display = 'none';
+
+      // Remove editor anterior se houver
+      const old = editorArea.querySelector('.editor-content');
+      if (old) old.remove();
+
+      const data = workingData[key === 'BRASIL' ? 'BRASIL' : key];
+      if (!data) return;
+
+      const isBrasil = key === 'BRASIL';
+      const nome     = isBrasil ? 'Brasil (Referência Federal)' : data.nome;
+      const regiao   = isBrasil ? '' : `Região ${data.regiao}`;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'editor-content';
+      wrapper.style.display = 'contents';
+
+      // Cabeçalho
+      wrapper.innerHTML = `
+        <div class="editor-header">
+          <div class="editor-title">
+            <div class="editor-uf-badge">${isBrasil ? 'BR' : data.uf}</div>
+            <div>
+              <h2>${nome}</h2>
+              ${regiao ? `<p>${regiao}</p>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Seção SINISA
+      wrapper.appendChild(buildSinisaSection(key, data));
+
+      // Seções de categoria
+      ['lancamento', 'infiltracao', 'reuso'].forEach(cat => {
+        wrapper.appendChild(buildCategorySection(key, data, cat));
+      });
+
+      editorArea.appendChild(wrapper);
+      editorFooter.style.display = 'flex';
+      updateFooter();
+    }
+
+    // ── Monta seção SINISA ───────────────────────────
+    function buildSinisaSection(key, data) {
+      const card = document.createElement('div');
+      card.className = 'section-card';
+      card.innerHTML = `
+        <div class="section-card-header">
+          <h3>📊 Indicadores SINISA</h3>
+          <span class="section-tag">sinisa</span>
+        </div>
+      `;
+
+      const sinisaFields = [
+        { field: 'ies0001', label: 'IES 0001', desc: 'Índice de coleta de esgoto (%)', path: `${key}|sinisa|ies0001` },
+        { field: 'ies2004', label: 'IES 2004', desc: 'Índice de tratamento de esgoto (%)', path: `${key}|sinisa|ies2004` }
+      ];
+
+      const table = document.createElement('table');
+      table.className = 'edit-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Dado</th>
+            <th>Valor Atual</th>
+            <th>Novo Valor</th>
+          </tr>
+        </thead>
+      `;
+
+      const tbody = document.createElement('tbody');
+      sinisaFields.forEach(({ field, label, desc, path }) => {
+        const currentVal = data.sinisa[field];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="td-label">${label}<small>${desc}</small></td>
+          <td class="td-current">${currentVal}</td>
+          <td>
+            <input class="edit-input" type="text" data-path="${path}" value="${currentVal}" placeholder="${currentVal}">
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      card.appendChild(table);
+      attachInputListeners(card);
+      return card;
+    }
+
+    // ── Monta seção de categoria (lançamento / infiltração / reúso) ───────
+    const CAT_LABELS = {
+      lancamento:  { icon: '💧', label: 'Lançamento' },
+      infiltracao: { icon: '🌿', label: 'Infiltração' },
+      reuso:       { icon: '♻️', label: 'Reúso' }
+    };
+
+    function buildCategorySection(key, data, cat) {
+      const { icon, label } = CAT_LABELS[cat];
+      const catData = data[cat];
+      if (!catData) return document.createElement('div');
+
+      const card = document.createElement('div');
+      card.className = 'section-card';
+      card.innerHTML = `
+        <div class="section-card-header">
+          <h3>${icon} ${label}</h3>
+          <span class="section-tag">${cat}</span>
+        </div>
+      `;
+
+      const table = document.createElement('table');
+      table.className = 'edit-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Dado</th>
+            <th>Valor Atual</th>
+            <th>Novo Valor</th>
+          </tr>
+        </thead>
+      `;
+
+      const tbody = document.createElement('tbody');
+
+      // Norma
+      const normaPath = `${key}|${cat}|norma`;
+      tbody.innerHTML += buildRow('Norma/Resolução', 'Referência normativa', catData.norma, normaPath);
+
+      // Link
+      const linkPath = `${key}|${cat}|link`;
+      tbody.innerHTML += buildRow('Link', 'URL do documento oficial', catData.link || '', linkPath);
+
+      // Parâmetros
+      Object.entries(catData.parametros).forEach(([paramKey, val]) => {
+        const def  = PARAM_DEFINITIONS[paramKey] || { sigla: paramKey, nome: paramKey, unidade: '' };
+        const path = `${key}|${cat}|parametros|${paramKey}`;
+        tbody.innerHTML += buildRow(
+          `${def.sigla}`,
+          `${def.nome}${def.unidade ? ' (' + def.unidade + ')' : ''}`,
+          val,
+          path
+        );
+      });
+
+      table.appendChild(tbody);
+      card.appendChild(table);
+      attachInputListeners(card);
+      return card;
+    }
+
+    function buildRow(label, desc, currentVal, path) {
+      const safe = String(currentVal).replace(/"/g, '&quot;');
+      return `
+        <tr>
+          <td class="td-label">${label}<small>${desc}</small></td>
+          <td class="td-current">${currentVal}</td>
+          <td>
+            <input class="edit-input" type="text" data-path="${path}" value="${safe}" placeholder="${safe}">
+          </td>
+        </tr>
+      `;
+    }
+
+    // ── Listeners de edição ──────────────────────────
+    function attachInputListeners(container) {
+      container.querySelectorAll('.edit-input').forEach(input => {
+        input.addEventListener('input', () => onInputChange(input));
+        // Detectar valor original corretamente ao montar
+        const path = input.dataset.path;
+        const orig = resolveOriginalValue(path);
+        if (input.value !== String(orig)) {
+          input.classList.add('modified');
+          pendingChanges[path] = input.value;
+        }
+      });
+    }
+
+    function onInputChange(input) {
+      const path    = input.dataset.path;
+      const origVal = resolveOriginalValue(path);
+      const newVal  = input.value;
+
+      if (newVal === String(origVal)) {
+        input.classList.remove('modified');
+        delete pendingChanges[path];
+      } else {
+        input.classList.add('modified');
+        pendingChanges[path] = newVal;
+      }
+
+      updateFooter();
+    }
+
+    function resolveOriginalValue(path) {
+      const parts = path.split('|');
+      const key   = parts[0];
+      let obj = originalData[key === 'BRASIL' ? 'BRASIL' : key];
+      for (let i = 1; i < parts.length; i++) {
+        if (obj == null) return '';
+        obj = obj[parts[i]];
+      }
+      return obj ?? '';
+    }
+
+    // ── Footer / contagem de mudanças ────────────────
+    function updateFooter() {
+      const count = Object.keys(pendingChanges).length;
+
+      if (count === 0) {
+        footerInfo.innerHTML = 'Nenhuma alteração pendente.';
+        btnSave.disabled = true;
+      } else {
+        footerInfo.innerHTML = `<strong>${count} alteração${count > 1 ? 'ões' : ''} pendente${count > 1 ? 's' : ''}</strong> — clique em "Salvar e publicar" para aplicar.`;
+        btnSave.disabled = false;
+      }
+    }
+
+    // ── Descartar ────────────────────────────────────
+    btnDiscard.addEventListener('click', () => {
+      if (!confirm('Descartar todas as alterações não salvas?')) return;
+      pendingChanges = {};
+      // Re-renderiza o editor do estado atual
+      if (selectedKey) renderEditor(selectedKey);
+      updateFooter();
+    });
+
+    // ── Salvar ───────────────────────────────────────
+    btnSave.addEventListener('click', () => {
+      if (!githubToken) {
+        showToast('Configure o token GitHub antes de salvar.', 'warning');
+        openTokenModal();
+        return;
+      }
+      openConfirmModal();
+    });
+
+    // ── Token modal ──────────────────────────────────
+    document.getElementById('btn-configure-token').addEventListener('click', openTokenModal);
+
+    function openTokenModal() {
+      tokenInput.value = githubToken;
+      tokenModal.classList.add('open');
+      tokenInput.focus();
+    }
+
+    btnTokenCancel.addEventListener('click', () => tokenModal.classList.remove('open'));
+    tokenModal.addEventListener('click', e => { if (e.target === tokenModal) tokenModal.classList.remove('open'); });
+
+    btnTokenSave.addEventListener('click', () => {
+      const val = tokenInput.value.trim();
+      if (!val) { showToast('Informe o token.', 'error'); return; }
+      githubToken = val;
+      sessionStorage.setItem('admin_token', val);
+      tokenModal.classList.remove('open');
+      showToast('Token salvo na sessão.', 'success');
+    });
+
+    // ── Confirm modal ────────────────────────────────
+    function openConfirmModal() {
+      const count = Object.keys(pendingChanges).length;
+      document.getElementById('confirm-text').textContent =
+        `Serão publicadas ${count} alteração${count > 1 ? 'ões' : ''} no repositório GitHub. O site será atualizado automaticamente em alguns segundos.`;
+      confirmModal.classList.add('open');
+    }
+
+    btnConfirmCancel.addEventListener('click', () => confirmModal.classList.remove('open'));
+    confirmModal.addEventListener('click', e => { if (e.target === confirmModal) confirmModal.classList.remove('open'); });
+
+    btnConfirmOk.addEventListener('click', async () => {
+      confirmModal.classList.remove('open');
+      await publishChanges();
+    });
+
+    // ── Publicar via GitHub API ──────────────────────
+    async function publishChanges() {
+      btnSave.disabled = true;
+      btnSave.innerHTML = '<span class="spinner"></span> Publicando...';
+
+      try {
+        // 1. Aplica as pendingChanges no workingData
+        applyPendingToWorkingData();
+
+        // 2. Serializa workingData → novo conteúdo de data.js
+        const newContent = generateDataJs();
+
+        // 3. Busca o SHA atual do arquivo
+        const shaRes = await fetch(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}?ref=${BRANCH}`,
+          { headers: { Authorization: `Bearer ${githubToken}`, Accept: 'application/vnd.github+json' } }
+        );
+
+        if (!shaRes.ok) {
+          const err = await shaRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${shaRes.status} ao buscar SHA`);
+        }
+
+        const { sha } = await shaRes.json();
+
+        // 4. Faz o commit com o novo conteúdo
+        const commitRes = await fetch(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}`,
+          {
+            method: 'PUT',
+            headers: {
+              Authorization: `Bearer ${githubToken}`,
+              Accept: 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `painel: atualiza dados de ${selectedKey} (${Object.keys(pendingChanges).length} campos)`,
+              content: btoa(unescape(encodeURIComponent(newContent))),
+              sha,
+              branch: BRANCH
+            })
+          }
+        );
+
+        if (!commitRes.ok) {
+          const err = await commitRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${commitRes.status} ao fazer commit`);
+        }
+
+        // Sucesso: limpa pendências e atualiza originalData
+        Object.assign(originalData, JSON.parse(JSON.stringify(workingData)));
+        pendingChanges = {};
+        updateFooter();
+        renderEditor(selectedKey);
+
+        showToast('✓ Dados publicados! O site será atualizado em alguns segundos.', 'success', 6000);
+
+      } catch (err) {
+        showToast(`Erro ao publicar: ${err.message}`, 'error', 8000);
+        console.error(err);
+      } finally {
+        btnSave.innerHTML = '💾 Salvar e publicar';
+        updateFooter();
+      }
+    }
+
+    // ── Aplica pendingChanges em workingData ─────────
+    function applyPendingToWorkingData() {
+      Object.entries(pendingChanges).forEach(([path, value]) => {
+        const parts = path.split('|');
+        const key   = parts[0];
+        let obj = workingData[key === 'BRASIL' ? 'BRASIL' : key];
+        for (let i = 1; i < parts.length - 1; i++) {
+          obj = obj[parts[i]];
+        }
+        const lastKey = parts[parts.length - 1];
+        // Preserva tipo numérico para campos SINISA
+        const isNumeric = ['ies0001', 'ies2004'].includes(lastKey);
+        obj[lastKey] = isNumeric ? parseFloat(value) || 0 : value;
+      });
+    }
+
+    // ── Geração do data.js ───────────────────────────
+    function generateDataJs() {
+      const header = `/**
+ * Banco de Dados de Normativos, Padrões Ambientais e Indicadores do SINISA
+ * Pesquisa: Normativos e padrões de lançamento e reúso de esgotos sanitários tratados
+ * Autora: Katryne Karla Dutra Lopes
+ * Universidade Federal de Juiz de Fora (UFJF) - Engenharia Sanitária e Ambiental (ESA)
+ */\n\n`;
+
+      const paramDefs = `const PARAM_DEFINITIONS = ${jsStringify(PARAM_DEFINITIONS)};\n\n`;
+
+      const brasilSection = `const BRASIL_DATA = ${jsStringify(workingData.BRASIL)};\n\n`;
+
+      const statesEntries = Object.entries(workingData)
+        .filter(([k]) => k !== 'BRASIL')
+        .map(([k, v]) => `  ${k}: ${jsStringify(v, 2)}`)
+        .join(',\n\n');
+
+      const statesSection = `const STATES_DATABASE = {\n${statesEntries}\n};\n`;
+
+      return header + paramDefs + brasilSection + statesSection;
+    }
+
+    // Serializa um objeto JS para string formatada (sem JSON.stringify puro,
+    // pois queremos strings sem aspas duplas estranhas e números sem aspas)
+    function jsStringify(obj, indentLevel = 0) {
+      const ind  = '  '.repeat(indentLevel);
+      const ind1 = '  '.repeat(indentLevel + 1);
+
+      if (obj === null || obj === undefined) return 'null';
+      if (typeof obj === 'number') return String(obj);
+      if (typeof obj === 'boolean') return String(obj);
+      if (typeof obj === 'string') {
+        // Escapa aspas duplas dentro da string
+        return JSON.stringify(obj);
+      }
+      if (Array.isArray(obj)) {
+        if (obj.length === 0) return '[]';
+        const items = obj.map(v => ind1 + jsStringify(v, indentLevel + 1)).join(',\n');
+        return `[\n${items}\n${ind}]`;
+      }
+      if (typeof obj === 'object') {
+        const entries = Object.entries(obj);
+        if (entries.length === 0) return '{}';
+        const lines = entries.map(([k, v]) => `${ind1}${k}: ${jsStringify(v, indentLevel + 1)}`);
+        return `{\n${lines.join(',\n')}\n${ind}}`;
+      }
+      return String(obj);
+    }
+
+    // ── Toast ─────────────────────────────────────────
+    function showToast(msg, type = 'info', duration = 4000) {
+      const icons = { success: '✓', error: '✕', info: 'ℹ', warning: '⚠️' };
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+      toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.transition = 'opacity .3s';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 350);
+      }, duration);
+    }
+
+    // ── Inicialização ─────────────────────────────────
+    buildSidebar();
+
+    // Se já tiver token, mostra toast discreto
+    if (githubToken) {
+      showToast('Token GitHub carregado da sessão.', 'info', 2500);
+    }
+
+  })();
+  </script>
+
+</body>
+</html>

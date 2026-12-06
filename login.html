@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acesso | Mapa Interativo UFJF</title>
+  <title>Acesso ao Painel | Mapa Interativo UFJF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -207,8 +207,8 @@
         <img src="logo-ufjf-transp.png" alt="Logo UFJF">
         <img src="logo-esa-transp.png" alt="Logo ESA">
       </div>
-      <h1 class="login-title">Mapa Interativo de Saneamento</h1>
-      <p class="login-subtitle">Normativos e padrões de lançamento e reúso de esgotos sanitários tratados</p>
+      <h1 class="login-title">Painel de Controle</h1>
+      <p class="login-subtitle">Acesso restrito — edição de dados do mapa</p>
     </div>
 
     <form class="login-form" id="login-form" novalidate>
@@ -241,7 +241,7 @@
   <script>
     // Redireciona direto se já estiver autenticado
     if (sessionStorage.getItem("auth") === "ok") {
-      window.location.replace("index.html");
+      window.location.replace("admin.html");
     }
 
     const CREDENTIALS = {
@@ -262,7 +262,7 @@
 
       if (user === CREDENTIALS.username && pass === CREDENTIALS.password) {
         sessionStorage.setItem("auth", "ok");
-        window.location.replace("index.html");
+        window.location.replace("admin.html");
       } else {
         errorMsg.classList.add("visible");
         usernameEl.classList.add("input-error");
