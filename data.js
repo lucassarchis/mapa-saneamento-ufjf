@@ -520,8 +520,8 @@ const STATES_DATABASE = {
         norma: "Resolução CEPRAM 4.327/2013",
         link: "http://www.inema.ba.gov.br/",
         parametros: {
-          SST: "Teste 1",
-          Ssed: "Teste 2",
+          SST: "KLJHASDFKLJHSDHJKSD",
+          Ssed: "asdasdasd",
           DQO: "≤ 180 mg/L",
           DBO: "≤ 60 mg/L (ou ≥ 75%)",
           N_NH4: "≤ 20 mg/L",
