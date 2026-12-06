@@ -301,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
    * Seleciona um Estado — busca dados frescos do servidor a cada clique
    */
   function selectState(uf) {
-    fetch('data.js?t=' + Date.now(), { cache: 'no-store' })
+    fetch('https://raw.githubusercontent.com/lucassarchis/mapa-saneamento-ufjf/main/data.js?t=' + Date.now(), { cache: 'no-store' })
       .then(r => r.text())
       .then(js => {
         // Avalia o data.js em um escopo isolado e extrai os dados atualizados

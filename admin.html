@@ -703,8 +703,8 @@
         b.classList.toggle('active', b.dataset.key === key);
       });
 
-      // Mesma lógica do app.js: busca data.js público com no-cache
-      fetch(`${SITE_URL}/${DATA_PATH}?t=${Date.now()}`, { cache: 'no-store' })
+      // Busca data.js direto do raw.githubusercontent.com — sem cache garantido
+      fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}/${DATA_PATH}?t=${Date.now()}`, { cache: 'no-store' })
         .then(r => r.ok ? r.text() : null)
         .then(js => {
           if (js) {
