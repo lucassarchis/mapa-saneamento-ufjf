@@ -298,12 +298,33 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   /**
-   * Seleciona um Estado
+   * Seleciona um Estado — busca dados frescos do servidor a cada clique
    */
   function selectState(uf) {
-    const stateData = STATES_DATABASE[uf];
-    if (!stateData) return;
+    fetch('data.js?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.text())
+      .then(js => {
+        // Avalia o data.js em um escopo isolado e extrai os dados atualizados
+        const fn = new Function(js + '\nreturn { STATES_DATABASE, BRASIL_DATA, PARAM_DEFINITIONS };');
+        const fresh = fn();
+        const stateData = fresh.STATES_DATABASE[uf];
+        if (!stateData) return;
 
+        // Atualiza as variáveis globais em memória com os dados frescos
+        Object.assign(STATES_DATABASE, fresh.STATES_DATABASE);
+        Object.assign(BRASIL_DATA, fresh.BRASIL_DATA);
+        Object.assign(PARAM_DEFINITIONS, fresh.PARAM_DEFINITIONS);
+
+        _renderState(uf, stateData);
+      })
+      .catch(() => {
+        // Fallback: usa dados já em memória se o fetch falhar
+        const stateData = STATES_DATABASE[uf];
+        if (stateData) _renderState(uf, stateData);
+      });
+  }
+
+  function _renderState(uf, stateData) {
     appState.selectedUF = uf;
     clearStateHoverOverlay();
 

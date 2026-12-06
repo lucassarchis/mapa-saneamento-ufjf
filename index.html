@@ -9,19 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <script>
-    // Cache-bust: força o navegador a sempre buscar o data.js atualizado.
-    // Usa document.write para garantir carregamento síncrono (antes do app.js).
-    var _cbv = (function() {
-      try {
-        var x = new XMLHttpRequest();
-        x.open('GET', 'version.json?t=' + Date.now(), false); // síncrono
-        x.send();
-        return JSON.parse(x.responseText).v || Date.now();
-      } catch(e) { return Date.now(); }
-    })();
-    document.write('<script src="data.js?v=' + _cbv + '"><\/script>');
-  </script>
+  <script src="data.js"></script>
   <script src="app.js" defer></script>
 </head>
 <body>

@@ -702,7 +702,23 @@
         b.classList.toggle('active', b.dataset.key === key);
       });
 
-      renderEditor(key);
+      // Busca dados frescos do GitHub antes de renderizar o editor
+      fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}?ref=${BRANCH}&t=${Date.now()}`,
+        { headers: githubToken ? { Authorization: `Bearer ${githubToken}`, Accept: 'application/vnd.github+json' } : {} }
+      )
+      .then(r => r.ok ? r.json() : null)
+      .then(json => {
+        if (json?.content) {
+          const js = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ''))));
+          const fn = new Function(js + '\nreturn { STATES_DATABASE, BRASIL_DATA, PARAM_DEFINITIONS };');
+          const fresh = fn();
+          // Atualiza workingData e originalData com os dados remotos
+          Object.assign(workingData, { BRASIL: fresh.BRASIL_DATA, ...fresh.STATES_DATABASE });
+          Object.assign(originalData, JSON.parse(JSON.stringify(workingData)));
+        }
+      })
+      .catch(() => {}) // em caso de falha, usa dados já em memória
+      .finally(() => renderEditor(key));
     }
 
     // ── EDITOR ───────────────────────────────────────
