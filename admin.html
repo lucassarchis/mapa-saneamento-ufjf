@@ -988,15 +988,11 @@
       btnSave.innerHTML = '<span class="spinner"></span> Publicando...';
 
       try {
-        // 1. Aplica as pendingChanges no workingData
-        applyPendingToWorkingData();
-
-        // 2. Serializa workingData → novo conteúdo de data.js
-        const newContent = generateDataJs();
-
-        // 3. Busca o SHA atual do arquivo
+        // 1. Busca o conteúdo E o SHA atual do data.js direto do GitHub
+        //    (garante que estamos sempre em cima da versão mais recente,
+        //     independente de commits feitos enquanto o painel estava aberto)
         const shaRes = await fetch(
-          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}?ref=${BRANCH}`,
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}?ref=${BRANCH}&t=${Date.now()}`,
           { headers: { Authorization: `Bearer ${githubToken}`, Accept: 'application/vnd.github+json' } }
         );
 
@@ -1005,9 +1001,26 @@
           throw new Error(err.message || `HTTP ${shaRes.status} ao buscar SHA`);
         }
 
-        const { sha } = await shaRes.json();
+        const { sha, content: encodedContent } = await shaRes.json();
 
-        // 4. Faz o commit com o novo conteúdo
+        // 2. Decodifica o data.js atual do GitHub e executa para obter os dados mais recentes
+        const currentDataJs = decodeURIComponent(escape(atob(encodedContent.replace(/\n/g, ''))));
+
+        // Extrai BRASIL_DATA e STATES_DATABASE do conteúdo atual via eval em sandbox
+        const sandboxFn = new Function(`
+          ${currentDataJs}
+          return { BRASIL_DATA, STATES_DATABASE, PARAM_DEFINITIONS };
+        `);
+        const { BRASIL_DATA: remoteBrasil, STATES_DATABASE: remoteStates, PARAM_DEFINITIONS: remoteParams } = sandboxFn();
+
+        // 3. Aplica as pendingChanges em cima dos dados remotos (não dos locais)
+        const remoteWorking = { BRASIL: remoteBrasil, ...remoteStates };
+        applyPendingToData(remoteWorking);
+
+        // 4. Serializa → novo conteúdo de data.js
+        const newContent = generateDataJsFrom(remoteParams, remoteWorking);
+
+        // 5. Faz o commit com SHA fresco
         const commitRes = await fetch(
           `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${DATA_PATH}`,
           {
@@ -1031,8 +1044,9 @@
           throw new Error(err.message || `HTTP ${commitRes.status} ao fazer commit`);
         }
 
-        // Sucesso: limpa pendências e atualiza originalData
-        Object.assign(originalData, JSON.parse(JSON.stringify(workingData)));
+        // Sucesso: sincroniza workingData com o que foi salvo e limpa pendências
+        Object.assign(workingData, JSON.parse(JSON.stringify(remoteWorking)));
+        Object.assign(originalData, JSON.parse(JSON.stringify(remoteWorking)));
         pendingChanges = {};
         updateFooter();
         renderEditor(selectedKey);
@@ -1048,24 +1062,33 @@
       }
     }
 
-    // ── Aplica pendingChanges em workingData ─────────
-    function applyPendingToWorkingData() {
+    // ── Aplica pendingChanges em qualquer objeto de dados ───
+    function applyPendingToData(dataObj) {
       Object.entries(pendingChanges).forEach(([path, value]) => {
         const parts = path.split('|');
         const key   = parts[0];
-        let obj = workingData[key === 'BRASIL' ? 'BRASIL' : key];
+        let obj = dataObj[key === 'BRASIL' ? 'BRASIL' : key];
         for (let i = 1; i < parts.length - 1; i++) {
+          if (obj == null) return;
           obj = obj[parts[i]];
         }
         const lastKey = parts[parts.length - 1];
-        // Preserva tipo numérico para campos SINISA
         const isNumeric = ['ies0001', 'ies2004'].includes(lastKey);
         obj[lastKey] = isNumeric ? parseFloat(value) || 0 : value;
       });
     }
 
+    // Mantém compatibilidade com chamadas internas que usam workingData
+    function applyPendingToWorkingData() {
+      applyPendingToData(workingData);
+    }
+
     // ── Geração do data.js ───────────────────────────
     function generateDataJs() {
+      return generateDataJsFrom(PARAM_DEFINITIONS, workingData);
+    }
+
+    function generateDataJsFrom(paramDefs, dataObj) {
       const header = `/**
  * Banco de Dados de Normativos, Padrões Ambientais e Indicadores do SINISA
  * Pesquisa: Normativos e padrões de lançamento e reúso de esgotos sanitários tratados
@@ -1073,18 +1096,18 @@
  * Universidade Federal de Juiz de Fora (UFJF) - Engenharia Sanitária e Ambiental (ESA)
  */\n\n`;
 
-      const paramDefs = `const PARAM_DEFINITIONS = ${jsStringify(PARAM_DEFINITIONS)};\n\n`;
+      const paramDefsStr = `const PARAM_DEFINITIONS = ${jsStringify(paramDefs)};\n\n`;
 
-      const brasilSection = `const BRASIL_DATA = ${jsStringify(workingData.BRASIL)};\n\n`;
+      const brasilSection = `const BRASIL_DATA = ${jsStringify(dataObj.BRASIL)};\n\n`;
 
-      const statesEntries = Object.entries(workingData)
+      const statesEntries = Object.entries(dataObj)
         .filter(([k]) => k !== 'BRASIL')
         .map(([k, v]) => `  ${k}: ${jsStringify(v, 2)}`)
         .join(',\n\n');
 
       const statesSection = `const STATES_DATABASE = {\n${statesEntries}\n};\n`;
 
-      return header + paramDefs + brasilSection + statesSection;
+      return header + paramDefsStr + brasilSection + statesSection;
     }
 
     // Serializa um objeto JS para string formatada (sem JSON.stringify puro,
