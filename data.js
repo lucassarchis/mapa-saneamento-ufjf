@@ -1255,7 +1255,7 @@ const STATES_DATABASE = {
         norma: "IMAC-AC / Conama 430/2011",
         link: "http://www.imac.ac.gov.br/",
         parametros: {
-          SST: "Padrão da classe",
+          SST: "12,34",
           Ssed: "< 1,0 mL/L",
           DQO: "-",
           DBO: "≤ 120 mg/L (ou ≥ 60%)",
